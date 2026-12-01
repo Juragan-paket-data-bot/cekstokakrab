@@ -139,7 +139,7 @@
                     <span class="text-brand-dark text-xs font-bold animate-pulse tracking-wide">MEMUAT DATA STOK...</span>
                 </div>
                 
-                <!-- MENU FILTER GRUP (ARF ditambahkan setelah XLA) -->
+                <!-- MENU FILTER GRUP (KUB ditambahkan setelah KDA) -->
                 <div class="w-full mb-4 md:mb-6 overflow-x-auto pb-2 scrollbar-hide">
                     <div class="flex gap-2 min-w-max" id="groupFilters">
                         <button class="filter-btn active px-4 md:px-5 py-2 rounded-full bg-brand-main text-white text-xs font-bold transition-all shadow-md shadow-brand-main/30" data-group="XDA">XDA</button>
@@ -147,6 +147,7 @@
                         <button class="filter-btn px-4 md:px-5 py-2 rounded-full bg-gray-100 border border-gray-200 text-gray-500 text-xs font-bold hover:bg-gray-200 transition-all" data-group="ARF">ARF</button>
                         <button class="filter-btn px-4 md:px-5 py-2 rounded-full bg-gray-100 border border-gray-200 text-gray-500 text-xs font-bold hover:bg-gray-200 transition-all" data-group="XM">XM</button>
                         <button class="filter-btn px-4 md:px-5 py-2 rounded-full bg-gray-100 border border-gray-200 text-gray-500 text-xs font-bold hover:bg-gray-200 transition-all" data-group="KDA">KDA</button>
+                        <button class="filter-btn px-4 md:px-5 py-2 rounded-full bg-gray-100 border border-gray-200 text-gray-500 text-xs font-bold hover:bg-gray-200 transition-all" data-group="KUB">KUB</button>
                         <button class="filter-btn px-4 md:px-5 py-2 rounded-full bg-gray-100 border border-gray-200 text-gray-500 text-xs font-bold hover:bg-gray-200 transition-all" data-group="XAD">XAD</button>
                         <button class="filter-btn px-4 md:px-5 py-2 rounded-full bg-gray-100 border border-gray-200 text-gray-500 text-xs font-bold hover:bg-gray-200 transition-all" data-group="V">V</button>
                         <button class="filter-btn px-4 md:px-5 py-2 rounded-full bg-gray-100 border border-gray-200 text-gray-500 text-xs font-bold hover:bg-gray-200 transition-all" data-group="XAX">XAX</button>
@@ -638,6 +639,11 @@
 
                 // 2. DATA TAMBAHAN (Khusus Slot & Status Chat Admin)
                 const extraItems = {
+                    'KUB0': {'Area 1': '25 GB', 'Area 2': '30 GB', 'Area 3': '43 GB', 'Area 4': '83 GB'},
+                    'KUB20': {'Area 1': '45 GB', 'Area 2': '50 GB', 'Area 3': '63 GB', 'Area 4': '103 GB'},
+                    'KUB40': {'Area 1': '65-67 GB', 'Area 2': '70-72 GB', 'Area 3': '83-85 GB', 'Area 4': '123-125 GB'},
+                    'KUB60': {'Area 1': '85 GB', 'Area 2': '90 GB', 'Area 3': '103 GB', 'Area 4': '143 GB'},
+                    'KUB80': {'Area 1': '105 GB', 'Area 2': '110 GB', 'Area 3': '123 GB', 'Area 4': '163 GB'},
                     'XAD13': {'Area 1': '13 GB', 'Area 2': '15 GB', 'Area 3': '20 GB', 'Area 4': '30 GB'},
                     'XAD28': {'Area 1': '28 GB', 'Area 2': '30 GB', 'Area 3': '35 GB', 'Area 4': '45 GB'},
                     'XAD31': {'Area 1': '31 GB', 'Area 2': '33 GB', 'Area 3': '38 GB', 'Area 4': '48 GB'},
@@ -804,7 +810,7 @@
         // --- Logika Animasi Running Text ---
         function generateFakeTransactions() {
             const names = ["Budi", "Andi", "Siti", "Ayu", "Agus", "Dewi", "Reza", "Putri", "Dedi", "Rina", "Eko", "Lia", "Rizky", "Fitri", "Dimas", "Nova", "Hendra"];
-            const packages = ["XDA14", "SuperMini V2", "Mini", "XDA32", "Big V2", "Jumbo V2", "Jumbo V3", "XLA65", "Megabig V2", "KDA13"]; 
+            const packages = ["XDA14", "SuperMini V2", "Mini", "XDA32", "Big V2", "Jumbo V2", "Jumbo V3", "XLA65", "Megabig V2", "KDA13", "KUB40"]; 
             const prefixes = ["0817", "0818", "0819", "0859", "0877", "0878", "0831", "0832", "0833", "0838"];
             
             let marqueeHTML = "";
