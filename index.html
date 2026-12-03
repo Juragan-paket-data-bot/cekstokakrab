@@ -3,7 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    
+    <!-- Konfigurasi Full Screen & PWA (Android & iOS) -->
     <meta name="theme-color" content="#064e3b">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Stok Akrab">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23064e3b'/%3E%3Cpath d='M288 64L112 288h144l-32 160 176-224H256l32-160z' fill='%2310b981'/%3E%3C/svg%3E">
+
     <title>Cek Stok Akrab</title>
     
     <!-- Memuat Tailwind CSS -->
@@ -62,9 +71,17 @@
             height: 100dvh;
             max-width: 100%;
             overflow: hidden;
+            overscroll-behavior-y: contain;
             margin: 0;
             padding: 0;
             -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        body {
+            padding-top: env(safe-area-inset-top);
+            padding-bottom: env(safe-area-inset-bottom);
+            background-color: #064e3b;
         }
         
         .scrollbar-hide::-webkit-scrollbar { display: none; }
@@ -72,7 +89,7 @@
     </style>
 </head>
 
-<body class="bg-white text-gray-800 antialiased font-sans selection:bg-brand-light selection:text-brand-dark w-full h-[100dvh] flex flex-col overflow-hidden">
+<body class="text-gray-800 antialiased font-sans selection:bg-brand-light selection:text-brand-dark w-full h-[100dvh] flex flex-col overflow-hidden">
 
     <!-- Top Bar -->
     <div class="shrink-0 bg-[#064e3b] text-brand-main text-[8.5px] sm:text-[10px] font-bold text-center py-1 tracking-wider w-full">
@@ -80,178 +97,230 @@
         <i class="fa-solid fa-circle text-[5px] mx-1 opacity-50 text-white"></i> <span class="text-white">PROSES INSTAN DETIK ITU JUGA!</span>
     </div>
 
-    <!-- Running Text Transaksi -->
-    <div class="shrink-0 w-full bg-white border-b border-surface-border py-1 flex items-center relative overflow-hidden">
-        <div class="absolute left-0 w-5 h-full bg-gradient-to-r from-white to-transparent z-10 pointer-events-none"></div>
-        <div class="absolute right-0 w-5 h-full bg-gradient-to-l from-white to-transparent z-10 pointer-events-none"></div>
-        <div class="flex whitespace-nowrap animate-marquee items-center" id="runningTextContainer">
-            <!-- Data dari JS -->
-        </div>
-    </div>
+    <!-- Main App Shell -->
+    <div class="flex-1 min-h-0 flex flex-col bg-white w-full overflow-hidden">
 
-    <!-- Navigasi Compact -->
-    <nav class="shrink-0 w-full px-3 py-1.5 flex justify-between items-center bg-white border-b border-surface-border">
-        <div class="flex items-center gap-2">
-            <div class="w-7 h-7 sm:w-8 sm:h-8 bg-brand-main rounded-lg flex items-center justify-center text-white shadow-sm shadow-brand-main/30 transform -rotate-3">
-                <i class="fa-solid fa-bolt text-xs sm:text-sm transform rotate-3"></i>
-            </div>
-            <div class="flex flex-col">
-                <span class="text-gray-900 font-black text-[12.5px] sm:text-[15px] leading-none tracking-tight">JURAGAN PAKET DATA</span>
-                <span class="text-brand-dark text-[7.5px] sm:text-[9px] font-bold tracking-[0.14em] uppercase mt-0.5">PPOB Automations</span>
-            </div>
-        </div>
-        <div class="flex items-center gap-1 px-2 py-0.5 rounded-full border border-brand-light bg-brand-light/50 text-brand-dark text-[9.5px] sm:text-xs font-semibold">
-            <i class="fa-solid fa-bolt text-[8.5px] text-brand-main"></i>
-            <span>Online</span>
-        </div>
-    </nav>
-
-    <!-- Tab Navigasi -->
-    <div class="shrink-0 flex border-b border-surface-border bg-gray-50 h-9 sm:h-10 w-full">
-        <button id="tabBtnStok" class="flex-1 text-[11px] sm:text-xs font-bold text-brand-main border-b-[2.5px] border-brand-main bg-white transition-all flex items-center justify-center gap-1.5 outline-none">
-            <i class="fa-solid fa-boxes-stacked text-xs"></i>Stok Akrab
-        </button>
-        <button id="tabBtnKuota" class="flex-1 text-[11px] sm:text-xs font-semibold text-gray-400 border-b-[2.5px] border-transparent hover:text-gray-600 transition-all flex items-center justify-center gap-1.5 outline-none">
-            <i class="fa-solid fa-mobile-screen text-xs"></i>Cek Kuota
-        </button>
-        <button id="tabBtnArea" class="flex-1 text-[11px] sm:text-xs font-semibold text-gray-400 border-b-[2.5px] border-transparent hover:text-gray-600 transition-all flex items-center justify-center gap-1.5 outline-none">
-            <i class="fa-solid fa-map-location-dot text-xs"></i>Cek Area
-        </button>
-    </div>
-
-    <!-- ============================================== -->
-    <!-- TAB: STOK AKRAB -->
-    <!-- ============================================== -->
-    <div id="tabContentStok" class="flex-1 min-h-0 flex flex-col p-2 w-full relative overflow-y-auto scrollbar-hide">
-        
-        <div id="loadingStok" class="hidden absolute inset-0 z-20 bg-white/90 backdrop-blur-sm flex-col items-center justify-center gap-2">
-            <i class="fa-solid fa-boxes-packing fa-bounce text-3xl text-brand-main"></i>
-            <span class="text-brand-dark text-[11px] font-bold animate-pulse tracking-wide">MEMUAT DATA STOK...</span>
-        </div>
-        
-        <!-- MENU FILTER GRUP: Grid 5x2 (Tanpa Scroll Samping) -->
-        <div class="w-full mb-2 shrink-0">
-            <div class="grid grid-cols-5 gap-1.5 w-full" id="groupFilters">
-                <button class="filter-btn active py-1 rounded-lg bg-brand-main text-white text-[10.5px] sm:text-xs font-bold transition-all shadow-sm shadow-brand-main/30 text-center" data-group="XDA">XDA</button>
-                <button class="filter-btn py-1 rounded-lg bg-gray-100 border border-gray-200 text-gray-500 text-[10.5px] sm:text-xs font-bold transition-all text-center" data-group="XLA">XLA</button>
-                <button class="filter-btn py-1 rounded-lg bg-gray-100 border border-gray-200 text-gray-500 text-[10.5px] sm:text-xs font-bold transition-all text-center" data-group="ARF">ARF</button>
-                <button class="filter-btn py-1 rounded-lg bg-gray-100 border border-gray-200 text-gray-500 text-[10.5px] sm:text-xs font-bold transition-all text-center" data-group="XM">XM</button>
-                <button class="filter-btn py-1 rounded-lg bg-gray-100 border border-gray-200 text-gray-500 text-[10.5px] sm:text-xs font-bold transition-all text-center" data-group="KDA">KDA</button>
-                <button class="filter-btn py-1 rounded-lg bg-gray-100 border border-gray-200 text-gray-500 text-[10.5px] sm:text-xs font-bold transition-all text-center" data-group="KUB">KUB</button>
-                <button class="filter-btn py-1 rounded-lg bg-gray-100 border border-gray-200 text-gray-500 text-[10.5px] sm:text-xs font-bold transition-all text-center" data-group="XAD">XAD</button>
-                <button class="filter-btn py-1 rounded-lg bg-gray-100 border border-gray-200 text-gray-500 text-[10.5px] sm:text-xs font-bold transition-all text-center" data-group="V">V</button>
-                <button class="filter-btn py-1 rounded-lg bg-gray-100 border border-gray-200 text-gray-500 text-[10.5px] sm:text-xs font-bold transition-all text-center" data-group="XAX">XAX</button>
-                <button class="filter-btn py-1 rounded-lg bg-gray-100 border border-gray-200 text-gray-500 text-[10.5px] sm:text-xs font-bold transition-all text-center" data-group="ART">ART</button>
+        <!-- Running Text Transaksi -->
+        <div class="shrink-0 w-full bg-white border-b border-surface-border py-1 flex items-center relative overflow-hidden">
+            <div class="absolute left-0 w-5 h-full bg-gradient-to-r from-white to-transparent z-10 pointer-events-none"></div>
+            <div class="absolute right-0 w-5 h-full bg-gradient-to-l from-white to-transparent z-10 pointer-events-none"></div>
+            <div class="flex whitespace-nowrap animate-marquee items-center" id="runningTextContainer">
+                <!-- Data dari JS -->
             </div>
         </div>
 
-        <!-- CONTAINER STOK PER GRUP (3 Kolom, pas 12 produk = 4 baris) -->
-        <div id="stokContainer" class="w-full">
-            <!-- Item stok di-inject via JS -->
-        </div>
+        <!-- Navigasi Compact -->
+        <nav class="shrink-0 w-full px-3 py-1.5 flex justify-between items-center bg-white border-b border-surface-border">
+            <div class="flex items-center gap-2">
+                <div class="w-7 h-7 sm:w-8 sm:h-8 bg-brand-main rounded-lg flex items-center justify-center text-white shadow-sm shadow-brand-main/30 transform -rotate-3">
+                    <i class="fa-solid fa-bolt text-xs sm:text-sm transform rotate-3"></i>
+                </div>
+                <div class="flex flex-col">
+                    <span class="text-gray-900 font-black text-[12.5px] sm:text-[15px] leading-none tracking-tight">JURAGAN PAKET DATA</span>
+                    <span class="text-brand-dark text-[7.5px] sm:text-[9px] font-bold tracking-[0.14em] uppercase mt-0.5">PPOB Automations</span>
+                </div>
+            </div>
+            <div class="flex items-center gap-1.5">
+                <!-- Tombol Install App (Muncul otomatis jika belum diinstall sebagai PWA) -->
+                <button id="btnInstallApp" class="hidden items-center gap-1 px-2 py-0.5 rounded-full bg-gray-900 text-white text-[9.5px] sm:text-xs font-bold shadow-sm active:scale-95 transition-all">
+                    <i class="fa-solid fa-download text-[8.5px] text-brand-main"></i>
+                    <span>Install App</span>
+                </button>
+                <div class="flex items-center gap-1 px-2 py-0.5 rounded-full border border-brand-light bg-brand-light/50 text-brand-dark text-[9.5px] sm:text-xs font-semibold">
+                    <i class="fa-solid fa-bolt text-[8.5px] text-brand-main"></i>
+                    <span>Online</span>
+                </div>
+            </div>
+        </nav>
 
-        <!-- Tombol Refresh (Langsung menempel rapi di bawah daftar stok) -->
-        <div class="mt-2 pb-1 w-full shrink-0">
-            <button id="btnCekStok" class="w-full bg-gray-900 active:bg-black text-white font-bold py-2 rounded-xl shadow transition-all active:scale-[0.98] flex items-center justify-center gap-2 outline-none">
-                <i class="fa-solid fa-rotate text-xs"></i>
-                <span class="text-xs">Refresh Stok</span>
+        <!-- Tab Navigasi -->
+        <div class="shrink-0 flex border-b border-surface-border bg-gray-50 h-9 sm:h-10 w-full">
+            <button id="tabBtnStok" class="flex-1 text-[11px] sm:text-xs font-bold text-brand-main border-b-[2.5px] border-brand-main bg-white transition-all flex items-center justify-center gap-1.5 outline-none">
+                <i class="fa-solid fa-boxes-stacked text-xs"></i>Stok Akrab
+            </button>
+            <button id="tabBtnKuota" class="flex-1 text-[11px] sm:text-xs font-semibold text-gray-400 border-b-[2.5px] border-transparent hover:text-gray-600 transition-all flex items-center justify-center gap-1.5 outline-none">
+                <i class="fa-solid fa-mobile-screen text-xs"></i>Cek Kuota
+            </button>
+            <button id="tabBtnArea" class="flex-1 text-[11px] sm:text-xs font-semibold text-gray-400 border-b-[2.5px] border-transparent hover:text-gray-600 transition-all flex items-center justify-center gap-1.5 outline-none">
+                <i class="fa-solid fa-map-location-dot text-xs"></i>Cek Area
             </button>
         </div>
-    </div>
 
-    <!-- ============================================== -->
-    <!-- TAB: CEK KUOTA -->
-    <!-- ============================================== -->
-    <div id="tabContentKuota" class="hidden flex-1 min-h-0 flex-col p-3 bg-gray-50/50 w-full relative overflow-y-auto scrollbar-hide">
-        <form id="cekForm" class="w-full mb-3 shrink-0">
-            <div class="flex gap-2 w-full">
-                <div class="relative flex-1">
-                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                        <i class="fa-solid fa-mobile-screen-button text-gray-400 text-sm"></i>
-                    </div>
-                    <input type="number" id="inputNomor" placeholder="Masukkan Nomor HP..." required pattern="\d*"
-                        class="w-full pl-9 pr-3 py-2.5 bg-white border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-main/50 focus:border-brand-main transition-all font-medium text-gray-800 placeholder-gray-400 text-sm shadow-sm">
+        <!-- ============================================== -->
+        <!-- TAB: STOK AKRAB -->
+        <!-- ============================================== -->
+        <div id="tabContentStok" class="flex-1 min-h-0 flex flex-col p-2 w-full relative overflow-y-auto scrollbar-hide overscroll-contain">
+            
+            <!-- Indikator Pull-to-Refresh -->
+            <div id="pullToRefreshIndicator" class="w-full overflow-hidden flex items-center justify-center shrink-0 transition-all duration-200 ease-out" style="height: 0px; opacity: 0;">
+                <div class="flex items-center gap-1.5 py-1 px-3 rounded-full bg-brand-light/70 border border-brand-light text-brand-dark text-[10px] font-bold">
+                    <i id="ptrIcon" class="fa-solid fa-arrow-down text-[10px] transition-transform duration-200"></i>
+                    <span id="ptrText">Tarik ke bawah untuk refresh</span>
                 </div>
-                <button type="submit" id="btnSubmit" 
-                    class="shrink-0 bg-brand-main active:bg-brand-dark text-white font-bold px-4 rounded-xl shadow-md shadow-brand-main/30 transition-all active:scale-95 flex items-center justify-center outline-none">
-                    <span class="text-xs">Cek</span>
-                    <i class="fa-solid fa-arrow-right ml-1.5 text-xs"></i>
+            </div>
+
+            <div id="loadingStok" class="hidden absolute inset-0 z-20 bg-white/90 backdrop-blur-sm flex-col items-center justify-center gap-2">
+                <i class="fa-solid fa-boxes-packing fa-bounce text-3xl text-brand-main"></i>
+                <span class="text-brand-dark text-[11px] font-bold animate-pulse tracking-wide">MEMUAT DATA STOK...</span>
+            </div>
+            
+            <!-- MENU FILTER GRUP: Grid 5x2 (Tanpa Scroll Samping) -->
+            <div class="w-full mb-2 shrink-0">
+                <div class="grid grid-cols-5 gap-1.5 w-full" id="groupFilters">
+                    <button class="filter-btn active py-1 rounded-lg bg-brand-main text-white text-[10.5px] sm:text-xs font-bold transition-all shadow-sm shadow-brand-main/30 text-center" data-group="XDA">XDA</button>
+                    <button class="filter-btn py-1 rounded-lg bg-gray-100 border border-gray-200 text-gray-500 text-[10.5px] sm:text-xs font-bold transition-all text-center" data-group="XLA">XLA</button>
+                    <button class="filter-btn py-1 rounded-lg bg-gray-100 border border-gray-200 text-gray-500 text-[10.5px] sm:text-xs font-bold transition-all text-center" data-group="ARF">ARF</button>
+                    <button class="filter-btn py-1 rounded-lg bg-gray-100 border border-gray-200 text-gray-500 text-[10.5px] sm:text-xs font-bold transition-all text-center" data-group="XM">XM</button>
+                    <button class="filter-btn py-1 rounded-lg bg-gray-100 border border-gray-200 text-gray-500 text-[10.5px] sm:text-xs font-bold transition-all text-center" data-group="KDA">KDA</button>
+                    <button class="filter-btn py-1 rounded-lg bg-gray-100 border border-gray-200 text-gray-500 text-[10.5px] sm:text-xs font-bold transition-all text-center" data-group="KUB">KUB</button>
+                    <button class="filter-btn py-1 rounded-lg bg-gray-100 border border-gray-200 text-gray-500 text-[10.5px] sm:text-xs font-bold transition-all text-center" data-group="XAD">XAD</button>
+                    <button class="filter-btn py-1 rounded-lg bg-gray-100 border border-gray-200 text-gray-500 text-[10.5px] sm:text-xs font-bold transition-all text-center" data-group="V">V</button>
+                    <button class="filter-btn py-1 rounded-lg bg-gray-100 border border-gray-200 text-gray-500 text-[10.5px] sm:text-xs font-bold transition-all text-center" data-group="XAX">XAX</button>
+                    <button class="filter-btn py-1 rounded-lg bg-gray-100 border border-gray-200 text-gray-500 text-[10.5px] sm:text-xs font-bold transition-all text-center" data-group="ART">ART</button>
+                </div>
+            </div>
+
+            <!-- CONTAINER STOK PER GRUP (3 Kolom, pas 12 produk = 4 baris) -->
+            <div id="stokContainer" class="w-full">
+                <!-- Item stok di-inject via JS -->
+            </div>
+
+            <!-- Tombol Refresh (Langsung menempel rapi di bawah daftar stok) -->
+            <div class="mt-2 pb-1 w-full shrink-0">
+                <button id="btnCekStok" class="w-full bg-gray-900 active:bg-black text-white font-bold py-2 rounded-xl shadow transition-all active:scale-[0.98] flex items-center justify-center gap-2 outline-none">
+                    <i class="fa-solid fa-rotate text-xs"></i>
+                    <span class="text-xs">Refresh Stok</span>
                 </button>
             </div>
-        </form>
-
-        <div id="loading" class="hidden mt-6 flex-col items-center justify-center gap-2">
-            <i class="fa-solid fa-circle-notch fa-spin text-2xl text-brand-main"></i>
-            <span class="text-brand-dark text-[11px] font-bold animate-pulse tracking-wide">MENCARI DATA...</span>
-        </div>
-        
-        <div id="errorMsg" class="hidden mt-2 w-full bg-red-50 border border-red-200 text-red-600 p-3 rounded-xl text-xs items-center gap-2">
-            <i class="fa-solid fa-circle-exclamation shrink-0 text-base"></i>
-            <span id="errorText">Nomor yang diinput salah atau sistem sedang dalam gangguan.</span>
         </div>
 
-        <!-- Hasil Cek Kuota -->
-        <div id="resultArea" class="hidden flex-col gap-3 w-full pb-2">
+        <!-- ============================================== -->
+        <!-- TAB: CEK KUOTA -->
+        <!-- ============================================== -->
+        <div id="tabContentKuota" class="hidden flex-1 min-h-0 flex-col p-3 bg-gray-50/50 w-full relative overflow-y-auto scrollbar-hide">
+            <form id="cekForm" class="w-full mb-3 shrink-0">
+                <div class="flex gap-2 w-full">
+                    <div class="relative flex-1">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <i class="fa-solid fa-mobile-screen-button text-gray-400 text-sm"></i>
+                        </div>
+                        <input type="number" id="inputNomor" placeholder="Masukkan Nomor HP..." required pattern="\d*"
+                            class="w-full pl-9 pr-3 py-2.5 bg-white border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-main/50 focus:border-brand-main transition-all font-medium text-gray-800 placeholder-gray-400 text-sm shadow-sm">
+                    </div>
+                    <button type="submit" id="btnSubmit" 
+                        class="shrink-0 bg-brand-main active:bg-brand-dark text-white font-bold px-4 rounded-xl shadow-md shadow-brand-main/30 transition-all active:scale-95 flex items-center justify-center outline-none">
+                        <span class="text-xs">Cek</span>
+                        <i class="fa-solid fa-arrow-right ml-1.5 text-xs"></i>
+                    </button>
+                </div>
+            </form>
+
+            <div id="loading" class="hidden mt-6 flex-col items-center justify-center gap-2">
+                <i class="fa-solid fa-circle-notch fa-spin text-2xl text-brand-main"></i>
+                <span class="text-brand-dark text-[11px] font-bold animate-pulse tracking-wide">MENCARI DATA...</span>
+            </div>
             
-            <!-- Info Kartu -->
-            <div class="bg-white p-3 rounded-xl border border-gray-200 shadow-sm w-full">
-                <h2 class="text-xs font-bold text-gray-800 mb-2.5 pb-2 border-b border-gray-100 flex items-center gap-1.5">
-                    <i class="fa-solid fa-address-card text-brand-main"></i> Informasi Kartu
-                </h2>
+            <div id="errorMsg" class="hidden mt-2 w-full bg-red-50 border border-red-200 text-red-600 p-3 rounded-xl text-xs items-center gap-2">
+                <i class="fa-solid fa-circle-exclamation shrink-0 text-base"></i>
+                <span id="errorText">Nomor yang diinput salah atau sistem sedang dalam gangguan.</span>
+            </div>
+
+            <!-- Hasil Cek Kuota -->
+            <div id="resultArea" class="hidden flex-col gap-3 w-full pb-2">
                 
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 w-full">
-                    <div class="bg-gray-50 p-2.5 rounded-lg border border-gray-100">
-                        <span class="text-[9px] text-gray-400 font-semibold uppercase tracking-wider block">Nomor HP</span>
-                        <span id="resNomor" class="font-bold text-gray-800 text-xs truncate block w-full">-</span>
-                    </div>
-                    <div class="bg-gray-50 p-2.5 rounded-lg border border-gray-100">
-                        <span class="text-[9px] text-gray-400 font-semibold uppercase tracking-wider block">Operator</span>
-                        <span id="resOperator" class="font-black text-brand-main text-xs truncate block w-full">-</span>
-                    </div>
-                    <div class="bg-gray-50 p-2.5 rounded-lg border border-gray-100">
-                        <span class="text-[9px] text-gray-400 font-semibold uppercase tracking-wider block">Masa Aktif</span>
-                        <span id="resExp" class="font-bold text-gray-800 text-xs truncate block w-full">-</span>
-                    </div>
-                    <div class="bg-red-50 p-2.5 rounded-lg border border-red-100">
-                        <span class="text-[9px] text-red-400 font-semibold uppercase tracking-wider block">Masa Tenggang</span>
-                        <span id="resGrace" class="font-bold text-red-600 text-xs truncate block w-full">-</span>
+                <!-- Info Kartu -->
+                <div class="bg-white p-3 rounded-xl border border-gray-200 shadow-sm w-full">
+                    <h2 class="text-xs font-bold text-gray-800 mb-2.5 pb-2 border-b border-gray-100 flex items-center gap-1.5">
+                        <i class="fa-solid fa-address-card text-brand-main"></i> Informasi Kartu
+                    </h2>
+                    
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 w-full">
+                        <div class="bg-gray-50 p-2.5 rounded-lg border border-gray-100">
+                            <span class="text-[9px] text-gray-400 font-semibold uppercase tracking-wider block">Nomor HP</span>
+                            <span id="resNomor" class="font-bold text-gray-800 text-xs truncate block w-full">-</span>
+                        </div>
+                        <div class="bg-gray-50 p-2.5 rounded-lg border border-gray-100">
+                            <span class="text-[9px] text-gray-400 font-semibold uppercase tracking-wider block">Operator</span>
+                            <span id="resOperator" class="font-black text-brand-main text-xs truncate block w-full">-</span>
+                        </div>
+                        <div class="bg-gray-50 p-2.5 rounded-lg border border-gray-100">
+                            <span class="text-[9px] text-gray-400 font-semibold uppercase tracking-wider block">Masa Aktif</span>
+                            <span id="resExp" class="font-bold text-gray-800 text-xs truncate block w-full">-</span>
+                        </div>
+                        <div class="bg-red-50 p-2.5 rounded-lg border border-red-100">
+                            <span class="text-[9px] text-red-400 font-semibold uppercase tracking-wider block">Masa Tenggang</span>
+                            <span id="resGrace" class="font-bold text-red-600 text-xs truncate block w-full">-</span>
+                        </div>
                     </div>
                 </div>
-            </div>
 
-            <!-- Container Paket Aktif -->
-            <div class="bg-white p-3 rounded-xl border border-gray-200 shadow-sm w-full">
-                <h2 class="text-xs font-bold text-gray-800 mb-2.5 pb-2 border-b border-gray-100 flex items-center gap-1.5">
-                    <i class="fa-solid fa-box-open text-brand-main"></i> Rincian Paket Aktif
-                </h2>
-                <div id="packagesContainer" class="flex flex-col gap-2.5 w-full">
-                    <!-- Paket di-load via JS -->
+                <!-- Container Paket Aktif -->
+                <div class="bg-white p-3 rounded-xl border border-gray-200 shadow-sm w-full">
+                    <h2 class="text-xs font-bold text-gray-800 mb-2.5 pb-2 border-b border-gray-100 flex items-center gap-1.5">
+                        <i class="fa-solid fa-box-open text-brand-main"></i> Rincian Paket Aktif
+                    </h2>
+                    <div id="packagesContainer" class="flex flex-col gap-2.5 w-full">
+                        <!-- Paket di-load via JS -->
+                    </div>
                 </div>
+
+            </div>
+        </div>
+
+        <!-- ============================================== -->
+        <!-- TAB: CEK AREA (Mobile List, Tanpa Scroll Samping) -->
+        <!-- ============================================== -->
+        <div id="tabContentArea" class="hidden flex-1 min-h-0 flex-col p-2.5 bg-gray-50/50 w-full relative">
+            
+            <!-- Kolom Pencarian -->
+            <div class="relative w-full mb-2.5 shrink-0">
+                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 transform -translate-y-1/2 text-gray-400 text-sm"></i>
+                <input type="text" id="inputSearchArea" placeholder="Ketik Kota, Kabupaten, atau Provinsi..." 
+                    class="w-full pl-9 pr-3 py-2.5 bg-white border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-main/50 focus:border-brand-main transition-all font-medium text-gray-800 placeholder-gray-400 text-xs shadow-sm">
+            </div>
+
+            <!-- Daftar Area Mobile Friendly -->
+            <div id="areaListContainer" class="flex-1 min-h-0 overflow-y-auto scrollbar-hide rounded-xl border border-gray-200 bg-white divide-y divide-gray-100">
+                <!-- Item area di-inject via JS -->
             </div>
 
         </div>
-    </div>
-
-    <!-- ============================================== -->
-    <!-- TAB: CEK AREA (Mobile List, Tanpa Scroll Samping) -->
-    <!-- ============================================== -->
-    <div id="tabContentArea" class="hidden flex-1 min-h-0 flex-col p-2.5 bg-gray-50/50 w-full relative">
-        
-        <!-- Kolom Pencarian -->
-        <div class="relative w-full mb-2.5 shrink-0">
-            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 transform -translate-y-1/2 text-gray-400 text-sm"></i>
-            <input type="text" id="inputSearchArea" placeholder="Ketik Kota, Kabupaten, atau Provinsi..." 
-                class="w-full pl-9 pr-3 py-2.5 bg-white border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-main/50 focus:border-brand-main transition-all font-medium text-gray-800 placeholder-gray-400 text-xs shadow-sm">
-        </div>
-
-        <!-- Daftar Area Mobile Friendly -->
-        <div id="areaListContainer" class="flex-1 min-h-0 overflow-y-auto scrollbar-hide rounded-xl border border-gray-200 bg-white divide-y divide-gray-100">
-            <!-- Item area di-inject via JS -->
-        </div>
-
     </div>
 
     <script>
+        // --- Registrasi Service Worker & PWA Full Screen ---
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js').catch(() => {});
+            });
+        }
+
+        let deferredPrompt;
+        const btnInstallApp = document.getElementById('btnInstallApp');
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            btnInstallApp.classList.remove('hidden');
+            btnInstallApp.classList.add('flex');
+        });
+
+        btnInstallApp.addEventListener('click', async () => {
+            if (!deferredPrompt) return;
+            deferredPrompt.prompt();
+            const { outcome } = await deferredPrompt.userChoice;
+            if (outcome === 'accepted') {
+                btnInstallApp.classList.add('hidden');
+                btnInstallApp.classList.remove('flex');
+            }
+            deferredPrompt = null;
+        });
+
+        window.addEventListener('appinstalled', () => {
+            btnInstallApp.classList.add('hidden');
+            btnInstallApp.classList.remove('flex');
+        });
+
         // Data Mockup Preview Kuota
         const mockDataPreview = {
             "success":true,"code":"000","message":"Sukses",
@@ -526,9 +595,57 @@
             }
         });
 
+        // --- Helper Parser Deskripsi Area (Menyamakan format XDA-KDA dengan KUB-ART) ---
+        function parseAreaItems(rawDesc) {
+            if (!rawDesc) return [];
+            let items = [];
+
+            // 1. Jika format JSON (seperti KUB, XAD, V, XAX, ART)
+            try {
+                const parsed = typeof rawDesc === 'string' ? JSON.parse(rawDesc) : rawDesc;
+                if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+                    for (let key in parsed) {
+                        let areaLabel = key.replace(/([a-zA-Z]+)\s*(\d+)/i, '$1 $2').trim();
+                        let quotaVal = String(parsed[key]).replace(/\s*-\s*/g, '-').replace(/\s+gb/gi, 'GB').trim();
+                        let displayQuota = quotaVal.toLowerCase().includes('gb') ? quotaVal : `${quotaVal}GB`;
+                        items.push({ area: areaLabel, quota: displayQuota });
+                    }
+                    return items;
+                }
+            } catch (e) {
+                // Lanjut ke parsing teks biasa untuk data API (XDA, XLA, ARF, XM, KDA)
+            }
+
+            // 2. Pecah teks biasa berdasarkan baris baru, koma sebelum "Area", pemisah "|", atau kata "Area X"
+            let normalizedText = String(rawDesc)
+                .replace(/<br\s*\/?>/gi, '\n')
+                .replace(/,\s*(?=Area\s*\d)/gi, '\n')
+                .replace(/\s*\|\s*/g, '\n')
+                .replace(/([^\n])\s+(Area\s*\d)/gi, '$1\n$2');
+
+            const lines = normalizedText.split(/\n+/).map(l => l.trim()).filter(Boolean);
+
+            lines.forEach(line => {
+                // Cocokkan pola: "Area 1: 13-15GB", "Area 1 = 13 GB", "Area1 13-15GB", "Area 1 (13GB)"
+                const match = line.match(/^(Area\s*\d+)\s*[:=\-\(]?\s*(.+?)\)?$/i);
+                if (match) {
+                    let areaLabel = match[1].replace(/([a-zA-Z]+)\s*(\d+)/i, '$1 $2').trim();
+                    areaLabel = areaLabel.charAt(0).toUpperCase() + areaLabel.slice(1).toLowerCase();
+                    let quotaVal = match[2].replace(/\s*-\s*/g, '-').replace(/\s+gb/gi, 'GB').trim();
+                    let displayQuota = /gb|mb|tb/i.test(quotaVal) ? quotaVal : `${quotaVal}GB`;
+                    items.push({ area: areaLabel, quota: displayQuota });
+                } else {
+                    items.push({ area: '', quota: line });
+                }
+            });
+
+            return items;
+        }
+
         // --- Logika Stok Akrab & Filter ---
         let globalStockItems = []; 
         let currentActiveGroup = 'XDA';
+        let isRefreshingStok = false;
 
         function setActiveFilterButton(groupName) {
             currentActiveGroup = groupName;
@@ -543,13 +660,18 @@
             }
         }
 
-        async function loadStokData() {
+        async function loadStokData(silentOverlay = false) {
+            if (isRefreshingStok) return;
+            isRefreshingStok = true;
+
             const loadingStok = document.getElementById('loadingStok');
             const btnCekStok = document.getElementById('btnCekStok');
             const btnIcon = btnCekStok.querySelector('i');
 
-            loadingStok.classList.remove('hidden');
-            loadingStok.classList.add('flex');
+            if (!silentOverlay) {
+                loadingStok.classList.remove('hidden');
+                loadingStok.classList.add('flex');
+            }
             btnIcon.classList.add('fa-spin');
 
             try {
@@ -577,7 +699,7 @@
                     'XLA64': 'Jumbo V3', 'XLA65': 'JUMBO', 'XLA77': 'Megabig V2', 'XLA89': 'MegaBig'
                 };
 
-                // 1. DATA DARI API
+                // 1. DATA DARI API (XDA, XLA, ARF, XM, KDA)
                 if (Array.isArray(dataToParse)) {
                     dataToParse.forEach(item => {
                         let innerData = (item.data && typeof item.data === 'object') ? item.data : item;
@@ -612,7 +734,7 @@
                     });
                 }
 
-                // 2. DATA TAMBAHAN (Status Chat Admin)
+                // 2. DATA TAMBAHAN (Status Chat Admin: KUB, XAD, V, XAX, ART)
                 const extraItems = {
                     'KUB0': {'Area 1': '25GB', 'Area 2': '30GB', 'Area 3': '43GB', 'Area 4': '83GB'},
                     'KUB20': {'Area 1': '45GB', 'Area 2': '50GB', 'Area 3': '63GB', 'Area 4': '103GB'},
@@ -671,6 +793,7 @@
                 loadingStok.classList.add('hidden');
                 loadingStok.classList.remove('flex');
                 btnIcon.classList.remove('fa-spin');
+                isRefreshingStok = false;
             }
         }
 
@@ -681,7 +804,6 @@
             const groupItems = globalStockItems.filter(item => item.code.startsWith(activeGroupPrefix));
             
             if (groupItems.length > 0) {
-                // Layout 3 Kolom (12 produk = 4 baris, pas 1 layar tanpa scroll)
                 let groupHTML = `<div class="grid grid-cols-3 gap-1.5 sm:gap-2.5 content-start w-full">`;
 
                 groupItems.forEach(item => {
@@ -720,34 +842,31 @@
                         theme.quotaText = 'text-emerald-700';
                     }
 
-                    // Area disusun 4 baris rapat di dalam tiap kartu (rapi & tidak terpotong di 3 kolom)
+                    // Render setiap Area (Area 1 - 4) ke dalam kotak persegi panjang terpisah untuk SEMUA grup (XDA-ART)
+                    const areaItems = parseAreaItems(item.rawDesc);
                     let areaHTML = '';
-                    if (item.rawDesc) {
-                        try {
-                            const parsedDesc = JSON.parse(item.rawDesc);
-                            areaHTML += `<div class="flex flex-col gap-[3px] w-full">`;
-                            for (let key in parsedDesc) {
-                                let areaLabel = key.replace(/([a-zA-Z]+)\s*(\d+)/i, '$1 $2'); 
-                                let quotaVal = String(parsedDesc[key]).replace(/\s*-\s*/g, '-').replace(/\s+gb/i, 'GB');
-                                let displayQuota = quotaVal.toLowerCase().includes('gb') ? quotaVal : `${quotaVal}GB`;
-                                
+
+                    if (areaItems.length > 0) {
+                        areaHTML += `<div class="flex flex-col gap-[3px] w-full">`;
+                        areaItems.forEach(entry => {
+                            if (entry.area) {
                                 areaHTML += `
                                     <div class="${theme.itemBg} ${theme.itemBorder} border rounded-md px-1.5 py-[2.5px] sm:py-1 flex justify-between items-center gap-0.5">
-                                        <span class="text-[8px] sm:text-[10.5px] font-bold ${theme.areaText} whitespace-nowrap leading-none">${areaLabel}</span>
-                                        <span class="text-[8px] sm:text-[10.5px] font-black ${theme.quotaText} whitespace-nowrap leading-none tracking-tight">${displayQuota}</span>
+                                        <span class="text-[8px] sm:text-[10.5px] font-bold ${theme.areaText} whitespace-nowrap leading-none">${entry.area}</span>
+                                        <span class="text-[8px] sm:text-[10.5px] font-black ${theme.quotaText} whitespace-nowrap leading-none tracking-tight">${entry.quota}</span>
+                                    </div>`;
+                            } else {
+                                areaHTML += `
+                                    <div class="${theme.itemBg} ${theme.itemBorder} border rounded-md px-1.5 py-[2.5px] sm:py-1 text-[8px] sm:text-[10px] font-bold ${theme.quotaText} leading-tight w-full">
+                                        ${entry.quota}
                                     </div>`;
                             }
-                            areaHTML += `</div>`;
-                        } catch(e) {
-                            let safeText = item.rawDesc
-                                .replace(/([a-zA-Z])(\d)/g, '$1 $2').replace(/,\s*/g, '<br>').replace(/Area/gi, '<br>Area').replace(/<br>\s*<br>/g, '<br>').replace(/^<br>/, '');
-                            areaHTML = `<div class="bg-white border rounded-md px-1.5 py-1 text-[8.5px] sm:text-[10px] ${theme.quotaText} font-bold leading-snug text-left w-full">${safeText}</div>`;
-                        }
+                        });
+                        areaHTML += `</div>`;
                     } else {
                         areaHTML = `<div class="text-[8.5px] text-gray-400 italic py-2 text-center">Detail area tidak tersedia</div>`;
                     }
 
-                    // Kartu Utama Compact untuk 3 Kolom
                     groupHTML += `
                         <div class="${theme.cardBg} ${theme.cardBorder} p-1.5 sm:p-2.5 rounded-xl border flex flex-col w-full relative shadow-sm">
                             <div class="flex justify-between items-center gap-1 w-full mb-1 sm:mb-1.5">
@@ -767,6 +886,79 @@
                 stokContainer.innerHTML = `<div class="text-center text-gray-500 text-xs py-8 w-full font-medium italic bg-gray-50 rounded-xl border border-gray-100">Stok belum tersedia.</div>`;
             }
         }
+
+        // --- Logika Pull-to-Refresh (Scroll dari atas ke bawah) ---
+        const tabContentStok = document.getElementById('tabContentStok');
+        const ptrIndicator = document.getElementById('pullToRefreshIndicator');
+        const ptrIcon = document.getElementById('ptrIcon');
+        const ptrText = document.getElementById('ptrText');
+
+        let ptrStartY = 0;
+        let ptrCurrentPull = 0;
+        let isPullingDown = false;
+        const PTR_THRESHOLD = 55;
+
+        tabContentStok.addEventListener('touchstart', (e) => {
+            if (tabContentStok.scrollTop <= 0 && !isRefreshingStok) {
+                ptrStartY = e.touches[0].clientY;
+                isPullingDown = true;
+                ptrIndicator.style.transition = 'none';
+            } else {
+                isPullingDown = false;
+            }
+        }, { passive: true });
+
+        tabContentStok.addEventListener('touchmove', (e) => {
+            if (!isPullingDown || isRefreshingStok) return;
+
+            const currentY = e.touches[0].clientY;
+            const diffY = currentY - ptrStartY;
+
+            if (diffY > 0 && tabContentStok.scrollTop <= 0) {
+                ptrCurrentPull = Math.min(diffY * 0.45, 85);
+                ptrIndicator.style.height = `${ptrCurrentPull}px`;
+                ptrIndicator.style.opacity = Math.min(ptrCurrentPull / 40, 1);
+
+                if (ptrCurrentPull >= PTR_THRESHOLD) {
+                    ptrIcon.className = 'fa-solid fa-arrow-down text-[10px] transition-transform duration-200 rotate-180';
+                    ptrText.textContent = 'Lepaskan untuk refresh stok';
+                } else {
+                    ptrIcon.className = 'fa-solid fa-arrow-down text-[10px] transition-transform duration-200';
+                    ptrText.textContent = 'Tarik ke bawah untuk refresh';
+                }
+            } else if (diffY < 0) {
+                isPullingDown = false;
+                ptrCurrentPull = 0;
+                ptrIndicator.style.height = '0px';
+                ptrIndicator.style.opacity = '0';
+            }
+        }, { passive: true });
+
+        tabContentStok.addEventListener('touchend', async () => {
+            if (!isPullingDown) return;
+            isPullingDown = false;
+            ptrIndicator.style.transition = 'all 0.25s ease-out';
+
+            if (ptrCurrentPull >= PTR_THRESHOLD && !isRefreshingStok) {
+                ptrIndicator.style.height = '38px';
+                ptrIndicator.style.opacity = '1';
+                ptrIcon.className = 'fa-solid fa-rotate fa-spin text-[10px]';
+                ptrText.textContent = 'Memperbarui stok...';
+
+                await loadStokData(true);
+
+                ptrIndicator.style.height = '0px';
+                ptrIndicator.style.opacity = '0';
+                setTimeout(() => {
+                    ptrIcon.className = 'fa-solid fa-arrow-down text-[10px] transition-transform duration-200';
+                    ptrText.textContent = 'Tarik ke bawah untuk refresh';
+                }, 250);
+            } else {
+                ptrIndicator.style.height = '0px';
+                ptrIndicator.style.opacity = '0';
+            }
+            ptrCurrentPull = 0;
+        });
         
         // Listener tombol filter
         document.querySelectorAll('.filter-btn').forEach(btn => {
@@ -778,8 +970,8 @@
         });
 
         // Trigger
-        document.getElementById('btnCekStok').addEventListener('click', loadStokData);
-        window.addEventListener('DOMContentLoaded', loadStokData);
+        document.getElementById('btnCekStok').addEventListener('click', () => loadStokData(false));
+        window.addEventListener('DOMContentLoaded', () => loadStokData(false));
         
         // --- Logika Animasi Running Text ---
         function generateFakeTransactions() {
@@ -796,7 +988,7 @@
                 let maskedName = name.substring(0, 2) + "**";
                 let phone = `${prefix}****${Math.floor(1000 + Math.random() * 9000)}`;
                 
-                marqueeHTML += `<span class="mx-3 text-[10px] text-gray-500 font-medium tracking-wide flex items-center h-full"><i class="fa-solid fa-cart-shopping text-brand-main mr-1.5"></i><span class="text-gray-800 font-bold">${maskedName}</span>  <span class="opacity-60">(${phone})</span>  membeli  <span class="text-brand-dark font-black">${pkg}</span></span><span class="text-gray-300 text-[6px] flex items-center h-full">●</span>`;
+                marqueeHTML += `<span class="mx-3 text-[10px] text-gray-500 font-medium tracking-wide flex items-center h-full"><i class="fa-solid fa-cart-shopping text-brand-main mr-1.5"></i><span class="text-gray-800 font-bold">${maskedName}</span>  <span class="opacity-60">(${phone})</span>  membeli  <span class="text-brand-dark font-black">${pkg}</span></span><span class="text-gray-300 text-[6px] flex items-center h-full">●</span>`;
             }
             document.getElementById('runningTextContainer').innerHTML = marqueeHTML;
         }
