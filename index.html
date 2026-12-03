@@ -11,7 +11,8 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Stok Akrab">
     <link rel="manifest" href="manifest.json">
-    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23064e3b'/%3E%3Cpath d='M288 64L112 288h144l-32 160 176-224H256l32-160z' fill='%2310b981'/%3E%3C/svg%3E">
+    <link rel="icon" type="image/png" href="./icon-192.png">
+    <link rel="apple-touch-icon" href="./icon-512.png">
 
     <title>Cek Stok Akrab</title>
     
@@ -90,6 +91,21 @@
 </head>
 
 <body class="text-gray-800 antialiased font-sans selection:bg-brand-light selection:text-brand-dark w-full h-[100dvh] flex flex-col overflow-hidden">
+
+    <!-- SPLASH SCREEN (GAMBAR KETIKA MASUK APLIKASI) -->
+    <div id="appSplashScreen" class="fixed inset-0 z-50 bg-[#064e3b] flex flex-col items-center justify-center transition-opacity duration-500">
+        
+        <!-- OPSI 1: Jika pakai logo di tengah layar -->
+        <div class="flex flex-col items-center px-6 text-center">
+            <img src="./splash.png" alt="Logo Aplikasi" onerror="this.style.display='none'" class="w-32 h-32 sm:w-40 sm:h-40 object-contain rounded-3xl shadow-2xl mb-4 animate-bounce">
+            <h1 class="text-white font-black text-lg tracking-wider">JURAGAN PAKET DATA</h1>
+            <p class="text-brand-main text-xs font-semibold tracking-widest uppercase mt-1">Memuat Sistem...</p>
+        </div>
+
+        <!-- OPSI 2: Jika ingin gambar banner memenuhi 100% layar HP, hapus Opsi 1 di atas dan aktifkan baris di bawah ini: -->
+        <!-- <img src="./splash.png" alt="Splash Screen" class="w-full h-full object-cover"> -->
+
+    </div>
 
     <!-- Top Bar -->
     <div class="shrink-0 bg-[#064e3b] text-brand-main text-[8.5px] sm:text-[10px] font-bold text-center py-1 tracking-wider w-full">
@@ -993,6 +1009,16 @@
             document.getElementById('runningTextContainer').innerHTML = marqueeHTML;
         }
         generateFakeTransactions();
+       // --- Hilangkan Splash Screen Otomatis ---
+window.addEventListener('DOMContentLoaded', () => {
+    const splash = document.getElementById('appSplashScreen');
+    if (splash) {
+        setTimeout(() => {
+            splash.classList.add('opacity-0', 'pointer-events-none');
+            setTimeout(() => splash.remove(), 500);
+        }, 1500);
+    }
+});
     </script>
 </body>
 </html>
