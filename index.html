@@ -41,15 +41,6 @@
                             card: '#ffffff',
                             border: '#e2e8f0'
                         }
-                    },
-                    animation: {
-                        'marquee': 'marquee 250s linear infinite',
-                    },
-                    keyframes: {
-                        marquee: {
-                            '0%': { transform: 'translateX(0)' },
-                            '100%': { transform: 'translateX(-100%)' },
-                        }
                     }
                 }
             }
@@ -115,15 +106,6 @@
 
     <!-- Main App Shell -->
     <div class="flex-1 min-h-0 flex flex-col bg-white w-full overflow-hidden">
-
-        <!-- Running Text Transaksi -->
-        <div class="shrink-0 w-full bg-white border-b border-surface-border py-1 flex items-center relative overflow-hidden">
-            <div class="absolute left-0 w-5 h-full bg-gradient-to-r from-white to-transparent z-10 pointer-events-none"></div>
-            <div class="absolute right-0 w-5 h-full bg-gradient-to-l from-white to-transparent z-10 pointer-events-none"></div>
-            <div class="flex whitespace-nowrap animate-marquee items-center" id="runningTextContainer">
-                <!-- Data dari JS -->
-            </div>
-        </div>
 
         <!-- Navigasi Compact -->
         <nav class="shrink-0 w-full px-3 py-1.5 flex justify-between items-center bg-white border-b border-surface-border">
@@ -989,36 +971,16 @@
         document.getElementById('btnCekStok').addEventListener('click', () => loadStokData(false));
         window.addEventListener('DOMContentLoaded', () => loadStokData(false));
         
-        // --- Logika Animasi Running Text ---
-        function generateFakeTransactions() {
-            const names = ["Budi", "Andi", "Siti", "Ayu", "Agus", "Dewi", "Reza", "Putri", "Dedi", "Rina", "Eko", "Lia", "Rizky", "Fitri", "Dimas", "Nova", "Hendra"];
-            const packages = ["XDA14", "SuperMini V2", "Mini", "XDA32", "Big V2", "Jumbo V2", "Jumbo V3", "XLA65", "Megabig V2", "KDA13", "KUB40"]; 
-            const prefixes = ["0817", "0818", "0819", "0859", "0877", "0878", "0831", "0832", "0833", "0838"];
-            
-            let marqueeHTML = "";
-            for (let i = 0; i < 60; i++) {
-                let name = names[Math.floor(Math.random() * names.length)];
-                let pkg = packages[Math.floor(Math.random() * packages.length)];
-                let prefix = prefixes[Math.floor(Math.random() * prefixes.length)];
-                
-                let maskedName = name.substring(0, 2) + "**";
-                let phone = `${prefix}****${Math.floor(1000 + Math.random() * 9000)}`;
-                
-                marqueeHTML += `<span class="mx-3 text-[10px] text-gray-500 font-medium tracking-wide flex items-center h-full"><i class="fa-solid fa-cart-shopping text-brand-main mr-1.5"></i><span class="text-gray-800 font-bold">${maskedName}</span>  <span class="opacity-60">(${phone})</span>  membeli  <span class="text-brand-dark font-black">${pkg}</span></span><span class="text-gray-300 text-[6px] flex items-center h-full">●</span>`;
+        // --- Hilangkan Splash Screen Otomatis ---
+        window.addEventListener('DOMContentLoaded', () => {
+            const splash = document.getElementById('appSplashScreen');
+            if (splash) {
+                setTimeout(() => {
+                    splash.classList.add('opacity-0', 'pointer-events-none');
+                    setTimeout(() => splash.remove(), 500);
+                }, 1500);
             }
-            document.getElementById('runningTextContainer').innerHTML = marqueeHTML;
-        }
-        generateFakeTransactions();
-       // --- Hilangkan Splash Screen Otomatis ---
-window.addEventListener('DOMContentLoaded', () => {
-    const splash = document.getElementById('appSplashScreen');
-    if (splash) {
-        setTimeout(() => {
-            splash.classList.add('opacity-0', 'pointer-events-none');
-            setTimeout(() => splash.remove(), 500);
-        }, 1500);
-    }
-});
+        });
     </script>
 </body>
 </html>
