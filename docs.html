@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dokumentasi API Stok Akrab — Juragan Paket Data</title>
+    <meta name="description" content="Dokumentasi resmi dan playground interaktif API Stok Akrab (XDA, XLA, ARF, XM, KDA) — Juragan Paket Data H2H.">
+    <meta name="theme-color" content="#064e3b">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Poppins & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Poppins', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            200: '#a7f3d0',
+                            400: '#34d399',
+                            500: '#10b981',
+                            600: '#059669',
+                            800: '#065f46',
+                            900: '#064e3b',
+                            950: '#022c22',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        .code-scroll::-webkit-scrollbar-thumb { background: #334155; }
+        .code-scroll::-webkit-scrollbar-thumb:hover { background: #475569; }
+
+        /* JSON Syntax Highlighting */
+        .json-key { color: #7dd3fc; }
+        .json-string { color: #86efac; }
+        .json-number { color: #fcd34d; }
+        .json-boolean { color: #f472b6; }
+        .json-null { color: #94a3b8; }
+
+        .nav-link.active {
+            background-color: #ecfdf5;
+            color: #059669;
+            font-weight: 600;
+            border-right: 3px solid #10b981;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-brand-100 selection:text-brand-900">
+
+    <!-- Toast Notifikasi -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-lg border border-slate-700 flex items-center gap-2">
+            <i class="fa-solid fa-circle-check text-brand-400"></i>
+            <span id="toastMessage">Disalin ke clipboard</span>
+        </div>
+    </div>
+
+    <!-- Top Header -->
+    <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <button id="mobileMenuBtn" class="lg:hidden w-9 h-9 rounded-lg border border-slate-200 flex items-center justify-center text-slate-600 hover:bg-slate-50">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                <a href="#" class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 bg-gradient-to-br from-brand-500 to-brand-800 rounded-xl flex items-center justify-center text-white shadow-md shadow-brand-500/20">
+                        <i class="fa-solid fa-bolt text-sm"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="font-extrabold text-slate-900 text-sm sm:text-base tracking-tight leading-none">JURAGAN PAKET DATA</span>
+                            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-brand-100 text-brand-800">API v1.0</span>
+                        </div>
+                        <span class="text-[10px] font-semibold text-brand-600 tracking-wider uppercase block mt-0.5">H2H Stok Akrab Docs</span>
+                    </div>
+                </a>
+            </div>
+
+            <div class="flex items-center gap-2.5">
+                <div class="hidden md:flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-50 border border-brand-200 text-brand-800 text-xs font-semibold">
+                    <span class="w-2 h-2 rounded-full bg-brand-500 animate-pulse"></span>
+                    <span>API Online</span>
+                </div>
+                <a href="#playground" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition-all shadow-sm">
+                    <i class="fa-solid fa-play text-[10px] text-brand-400"></i>
+                    <span>Uji API</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Mobile Sidebar Drawer -->
+    <div id="mobileDrawer" class="fixed inset-0 z-50 hidden lg:hidden">
+        <div id="mobileOverlay" class="absolute inset-0 bg-slate-900/50 backdrop-blur-xs"></div>
+        <aside class="relative w-72 max-w-[85vw] h-full bg-white shadow-2xl p-5 overflow-y-auto">
+            <div class="flex items-center justify-between pb-4 mb-4 border-b border-slate-100">
+                <span class="font-bold text-sm text-slate-900">Navigasi Dokumentasi</span>
+                <button id="closeDrawerBtn" class="w-8 h-8 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <nav class="space-y-1 text-sm" id="mobileNavLinks"></nav>
+        </aside>
+    </div>
+
+    <!-- Main Layout -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 flex gap-8">
+
+        <!-- Desktop Sidebar -->
+        <aside class="hidden lg:block w-60 shrink-0 py-8">
+            <div class="sticky top-24 space-y-6">
+                <div>
+                    <p class="px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Mulai</p>
+                    <nav class="space-y-1 text-xs" id="desktopNav">
+                        <a href="#ringkasan" class="nav-link active block px-3 py-2 rounded-l-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors">Ringkasan &amp; Base URL</a>
+                        <a href="#endpoint" class="nav-link block px-3 py-2 rounded-l-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors">Endpoint &amp; Parameter</a>
+                        <a href="#grup" class="nav-link block px-3 py-2 rounded-l-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors">Daftar 5 Grup &amp; Aturan</a>
+                        <a href="#playground" class="nav-link block px-3 py-2 rounded-l-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors">API Playground (Live)</a>
+                        <a href="#contoh-kode" class="nav-link block px-3 py-2 rounded-l-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors">Contoh Integrasi</a>
+                        <a href="#respons" class="nav-link block px-3 py-2 rounded-l-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors">Skema Respons &amp; Error</a>
+                    </nav>
+                </div>
+
+                <!-- Quick Info Card -->
+                <div class="p-4 rounded-2xl bg-gradient-to-br from-brand-900 to-brand-950 text-white shadow-lg">
+                    <div class="flex items-center gap-2 text-brand-400 text-xs font-bold mb-1.5">
+                        <i class="fa-solid fa-layer-group"></i>
+                        <span>Cakupan Grup</span>
+                    </div>
+                    <p class="text-[11px] text-brand-100/80 leading-relaxed mb-3">
+                        Dokumentasi ini dikhususkan untuk 5 grup stok real-time:
+                    </p>
+                    <div class="flex flex-wrap gap-1.5">
+                        <span class="px-2 py-0.5 rounded-md bg-white/10 border border-white/15 font-mono text-[10px] font-semibold">XDA</span>
+                        <span class="px-2 py-0.5 rounded-md bg-white/10 border border-white/15 font-mono text-[10px] font-semibold">XLA</span>
+                        <span class="px-2 py-0.5 rounded-md bg-white/10 border border-white/15 font-mono text-[10px] font-semibold">ARF</span>
+                        <span class="px-2 py-0.5 rounded-md bg-white/10 border border-white/15 font-mono text-[10px] font-semibold">XM</span>
+                        <span class="px-2 py-0.5 rounded-md bg-white/10 border border-white/15 font-mono text-[10px] font-semibold">KDA</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 min-w-0 py-8 space-y-12 pb-20">
+
+            <!-- SECTION 1: RINGKASAN -->
+            <section id="ringkasan" class="scroll-mt-24 space-y-6">
+                <div class="bg-gradient-to-br from-brand-900 via-brand-900 to-slate-900 rounded-3xl p-6 sm:p-8 text-white relative overflow-hidden shadow-xl">
+                    <div class="absolute -right-12 -top-12 w-56 h-56 bg-brand-500/20 rounded-full blur-3xl pointer-events-none"></div>
+                    <div class="relative z-10">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-brand-200 text-xs font-semibold mb-4">
+                            <i class="fa-solid fa-code"></i>
+                            <span>REST JSON API • Publik</span>
+                        </div>
+                        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight mb-3">
+                            Dokumentasi API Stok Akrab
+                        </h1>
+                        <p class="text-sm text-slate-300 max-w-2xl leading-relaxed mb-6">
+                            Integrasikan pengecekan ketersediaan stok paket Akrab secara real-time ke aplikasi, bot WhatsApp/Telegram, atau sistem PPOB H2H Anda. Fokus pada 5 grup utama: <strong class="text-white">XDA, XLA, ARF, XM, dan KDA</strong>.
+                        </p>
+
+                        <!-- Base URL Box -->
+                        <div class="bg-slate-950/70 border border-white/15 rounded-2xl p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div class="min-w-0">
+                                <span class="text-[10px] uppercase tracking-wider font-bold text-brand-400 block mb-1">Base Endpoint</span>
+                                <div class="flex items-center gap-2 font-mono text-xs sm:text-sm text-white overflow-x-auto">
+                                    <span class="px-2 py-0.5 rounded-md bg-brand-500/20 text-brand-300 border border-brand-500/30 font-bold text-[11px] shrink-0">GET</span>
+                                    <code id="baseUrlText" class="truncate">https://stokakrab-jpdatah2h.vercel.app/api/stok-akrab</code>
+                                </div>
+                            </div>
+                            <button onclick="copyText('https://stokakrab-jpdatah2h.vercel.app/api/stok-akrab', 'Base URL berhasil disalin')" class="shrink-0 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition-colors">
+                                <i class="fa-regular fa-copy"></i>
+                                <span>Salin URL</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Highlight Info Cards -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
+                        <div class="w-9 h-9 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center mb-3">
+                            <i class="fa-solid fa-lock-open"></i>
+                        </div>
+                        <h3 class="text-xs font-bold text-slate-900 mb-1">Tanpa API Key</h3>
+                        <p class="text-xs text-slate-500 leading-relaxed">Akses langsung menggunakan metode HTTP <code class="font-mono text-slate-700">GET</code> tanpa autentikasi token.</p>
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
+                        <div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center mb-3">
+                            <i class="fa-solid fa-brackets-curly"></i>
+                        </div>
+                        <h3 class="text-xs font-bold text-slate-900 mb-1">Format JSON Standar</h3>
+                        <p class="text-xs text-slate-500 leading-relaxed">Sertakan header <code class="font-mono text-slate-700">Accept: application/json</code> untuk konsistensi respons.</p>
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
+                        <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center mb-3">
+                            <i class="fa-solid fa-bolt"></i>
+                        </div>
+                        <h3 class="text-xs font-bold text-slate-900 mb-1">Data Real-Time 24 Jam</h3>
+                        <p class="text-xs text-slate-500 leading-relaxed">Menampilkan stok aktual beserta rincian estimasi kuota Area 1 hingga Area 4.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION 2: ENDPOINT & PARAMETER -->
+            <section id="endpoint" class="scroll-mt-24 space-y-5">
+                <div>
+                    <h2 class="text-xl font-extrabold text-slate-900">Endpoint &amp; Parameter Query</h2>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-1">Gunakan parameter opsional berikut untuk menyaring daftar stok yang dikembalikan oleh server.</p>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+                    <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2.5 font-mono text-xs sm:text-sm">
+                            <span class="px-2.5 py-1 rounded-lg bg-brand-600 text-white font-bold text-[11px]">GET</span>
+                            <span class="font-semibold text-slate-800">/api/stok-akrab</span>
+                        </div>
+                        <span class="text-[11px] font-medium text-slate-500">Header: <code class="font-mono text-slate-700 bg-white px-1.5 py-0.5 rounded border border-slate-200">Accept: application/json</code></span>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead>
+                                <tr class="border-b border-slate-200 text-slate-500 bg-white">
+                                    <th class="py-3 px-5 font-semibold">Parameter</th>
+                                    <th class="py-3 px-4 font-semibold">Tipe</th>
+                                    <th class="py-3 px-4 font-semibold">Sifat</th>
+                                    <th class="py-3 px-4 font-semibold">Nilai yang Didukung</th>
+                                    <th class="py-3 px-5 font-semibold">Deskripsi</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 text-slate-700">
+                                <tr class="hover:bg-slate-50/70">
+                                    <td class="py-3.5 px-5 font-mono font-semibold text-brand-700">id_grup</td>
+                                    <td class="py-3.5 px-4 font-mono text-slate-500">string</td>
+                                    <td class="py-3.5 px-4"><span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-semibold">Opsional</span></td>
+                                    <td class="py-3.5 px-4 font-mono text-[11px]">XDA, XLA, ARF, XM, KDA</td>
+                                    <td class="py-3.5 px-5">Menyaring data stok berdasarkan kode/grup tertentu.</td>
+                                </tr>
+                                <tr class="hover:bg-slate-50/70">
+                                    <td class="py-3.5 px-5 font-mono font-semibold text-brand-700">kode_produk</td>
+                                    <td class="py-3.5 px-4 font-mono text-slate-500">string</td>
+                                    <td class="py-3.5 px-4"><span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-semibold">Opsional</span></td>
+                                    <td class="py-3.5 px-4 font-mono text-[11px]">Contoh: XLA14, XDA15, ARF10</td>
+                                    <td class="py-3.5 px-5">Mengambil informasi stok untuk satu kode produk spesifik.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION 3: 5 GRUP & ATURAN FILTER -->
+            <section id="grup" class="scroll-mt-24 space-y-5">
+                <div>
+                    <h2 class="text-xl font-extrabold text-slate-900">Daftar 5 Grup &amp; Aturan Parsing</h2>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-1">Spesifikasi grup produk yang aktif pada API beserta aturan pemetaan nama paket dan pengecualian kode.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="font-mono font-extrabold text-sm px-2.5 py-1 rounded-lg bg-brand-50 text-brand-700 border border-brand-200">XDA</span>
+                            <span class="text-[11px] font-semibold text-slate-400">Grup 01</span>
+                        </div>
+                        <p class="text-xs text-slate-600 leading-relaxed">Semua produk berawalan <code class="font-mono font-semibold">XDA</code>. Menggunakan nama paket dari respons API atau kode produk sebagai label.</p>
+                    </div>
+
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="font-mono font-extrabold text-sm px-2.5 py-1 rounded-lg bg-brand-50 text-brand-700 border border-brand-200">XLA</span>
+                            <span class="text-[11px] font-semibold text-slate-400">Grup 02</span>
+                        </div>
+                        <p class="text-xs text-slate-600 leading-relaxed">Memiliki kamus alias nama paket (SuperMini, Mini, Big, Jumbo, MegaBig) untuk keterbacaan di antarmuka.</p>
+                    </div>
+
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="font-mono font-extrabold text-sm px-2.5 py-1 rounded-lg bg-brand-50 text-brand-700 border border-brand-200">ARF</span>
+                            <span class="text-[11px] font-semibold text-slate-400">Grup 03</span>
+                        </div>
+                        <p class="text-xs text-slate-600 leading-relaxed">Semua produk berawalan <code class="font-mono font-semibold">ARF</code> kecuali <code class="font-mono text-red-600 font-semibold">ARF55</code>. Tampilan nama menggunakan kode produk.</p>
+                    </div>
+
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="font-mono font-extrabold text-sm px-2.5 py-1 rounded-lg bg-brand-50 text-brand-700 border border-brand-200">XM</span>
+                            <span class="text-[11px] font-semibold text-slate-400">Grup 04</span>
+                        </div>
+                        <p class="text-xs text-slate-600 leading-relaxed">Semua produk berawalan <code class="font-mono font-semibold">XM</code>. Tampilan nama menggunakan kode produk huruf kapital.</p>
+                    </div>
+
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="font-mono font-extrabold text-sm px-2.5 py-1 rounded-lg bg-brand-50 text-brand-700 border border-brand-200">KDA</span>
+                            <span class="text-[11px] font-semibold text-slate-400">Grup 05</span>
+                        </div>
+                        <p class="text-xs text-slate-600 leading-relaxed">Semua produk berawalan <code class="font-mono font-semibold">KDA</code>. Tampilan nama menggunakan kode produk huruf kapital.</p>
+                    </div>
+
+                    <div class="bg-amber-50/70 p-5 rounded-2xl border border-amber-200">
+                        <div class="flex items-center gap-2 text-amber-800 font-bold text-xs mb-2">
+                            <i class="fa-solid fa-filter"></i>
+                            <span>Aturan Pengecualian</span>
+                        </div>
+                        <ul class="text-xs text-amber-900/80 space-y-1.5 list-disc pl-4 leading-relaxed">
+                            <li>Abaikan kode berakhiran pola <code class="font-mono font-semibold">[0-9][MA]</code> (regex <code class="font-mono">/[0-9][MA]$/i</code>).</li>
+                            <li>Abaikan kode <code class="font-mono font-semibold">ARF55</code>.</li>
+                            <li>Abaikan item stok <code class="font-mono">0</code> tanpa nama dan deskripsi.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Kamus Paket XLA -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+                    <h3 class="text-xs font-bold text-slate-900 uppercase tracking-wider mb-3 flex items-center gap-2">
+                        <i class="fa-solid fa-book text-brand-600"></i>
+                        <span>Kamus Pemetaan Nama Grup XLA</span>
+                    </h3>
+                    <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs">
+                        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100"><span class="font-mono font-bold text-brand-700 block">XLA14</span><span class="text-slate-600">SuperMini</span></div>
+                        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100"><span class="font-mono font-bold text-brand-700 block">XLA20</span><span class="text-slate-600">SuperMini V2</span></div>
+                        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100"><span class="font-mono font-bold text-brand-700 block">XLA32</span><span class="text-slate-600">Mini</span></div>
+                        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100"><span class="font-mono font-bold text-brand-700 block">XLA39</span><span class="text-slate-600">Big</span></div>
+                        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100"><span class="font-mono font-bold text-brand-700 block">XLA48</span><span class="text-slate-600">Big V2</span></div>
+                        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100"><span class="font-mono font-bold text-brand-700 block">XLA55</span><span class="text-slate-600">Jumbo V2</span></div>
+                        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100"><span class="font-mono font-bold text-brand-700 block">XLA64</span><span class="text-slate-600">Jumbo V3</span></div>
+                        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100"><span class="font-mono font-bold text-brand-700 block">XLA65</span><span class="text-slate-600">JUMBO</span></div>
+                        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100"><span class="font-mono font-bold text-brand-700 block">XLA77</span><span class="text-slate-600">Megabig V2</span></div>
+                        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100"><span class="font-mono font-bold text-brand-700 block">XLA89</span><span class="text-slate-600">MegaBig</span></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION 4: INTERACTIVE API PLAYGROUND -->
+            <section id="playground" class="scroll-mt-24 space-y-5">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+                    <div>
+                        <h2 class="text-xl font-extrabold text-slate-900">API Playground (Uji Langsung)</h2>
+                        <p class="text-xs sm:text-sm text-slate-500 mt-1">Pilih grup atau masukkan kode produk, lalu klik <strong>Kirim Request</strong> untuk melihat respons langsung dari server.</p>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+                    <!-- Controls Area -->
+                    <div class="p-5 sm:p-6 border-b border-slate-200 space-y-5 bg-slate-50/50">
+                        <!-- Group Selector Pills -->
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-2">1. Pilih Parameter <code class="font-mono text-brand-700">id_grup</code></label>
+                            <div class="flex flex-wrap gap-2" id="playgroundGroupPills">
+                                <button type="button" data-group="" class="pg-pill active px-3.5 py-1.5 rounded-xl text-xs font-bold bg-brand-600 text-white shadow-sm transition-all">Semua (5 Grup)</button>
+                                <button type="button" data-group="XDA" class="pg-pill px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 hover:border-brand-400 transition-all">XDA</button>
+                                <button type="button" data-group="XLA" class="pg-pill px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 hover:border-brand-400 transition-all">XLA</button>
+                                <button type="button" data-group="ARF" class="pg-pill px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 hover:border-brand-400 transition-all">ARF</button>
+                                <button type="button" data-group="XM" class="pg-pill px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 hover:border-brand-400 transition-all">XM</button>
+                                <button type="button" data-group="KDA" class="pg-pill px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 hover:border-brand-400 transition-all">KDA</button>
+                            </div>
+                        </div>
+
+                        <!-- Kode Produk Input & Filter Toggle -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
+                            <div>
+                                <label for="pgKodeProduk" class="block text-xs font-bold text-slate-700 mb-1.5">2. Parameter <code class="font-mono text-brand-700">kode_produk</code> (Opsional)</label>
+                                <input id="pgKodeProduk" type="text" placeholder="Contoh: XLA14, XDA15, ARF10..." class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500 transition-all">
+                            </div>
+
+                            <label class="flex items-center gap-2.5 p-2.5 rounded-xl bg-white border border-slate-200 cursor-pointer select-none">
+                                <input id="pgStrictFilter" type="checkbox" checked class="w-4 h-4 rounded text-brand-600 focus:ring-brand-500 border-slate-300 accent-brand-600">
+                                <div>
+                                    <span class="block text-xs font-bold text-slate-800">Filter Ketat 5 Grup</span>
+                                    <span class="block text-[10px] text-slate-500">Hanya tampilkan XDA, XLA, ARF, XM, KDA &amp; buang ARF55</span>
+                                </div>
+                            </label>
+                        </div>
+
+                        <!-- Request Bar -->
+                        <div class="flex flex-col sm:flex-row gap-2.5">
+                            <div class="flex-1 flex items-center bg-slate-900 rounded-xl px-3.5 py-2.5 border border-slate-800 overflow-hidden">
+                                <span class="text-[11px] font-mono font-bold text-brand-400 mr-2.5 shrink-0">GET</span>
+                                <input id="pgPreviewUrl" type="text" readonly class="w-full bg-transparent text-slate-200 font-mono text-xs focus:outline-none truncate">
+                                <button type="button" onclick="copyText(document.getElementById('pgPreviewUrl').value, 'URL Request disalin')" class="ml-2 text-slate-400 hover:text-white transition-colors shrink-0" title="Salin URL">
+                                    <i class="fa-regular fa-copy text-xs"></i>
+                                </button>
+                            </div>
+                            <button id="btnSendRequest" type="button" class="shrink-0 inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 active:scale-[0.98] text-white text-xs font-bold shadow-md shadow-brand-600/20 transition-all">
+                                <i id="btnSendIcon" class="fa-solid fa-paper-plane text-[11px]"></i>
+                                <span>Kirim Request</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Response Header Bar -->
+                    <div class="px-5 py-3 bg-slate-900 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center gap-3 text-xs">
+                            <span class="font-bold text-slate-300">Respons:</span>
+                            <span id="resStatusBadge" class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-400 font-mono text-[11px] font-semibold">Menunggu request</span>
+                            <span id="resLatency" class="hidden font-mono text-[11px] text-slate-400"></span>
+                            <span id="resCount" class="hidden font-mono text-[11px] text-brand-400 font-semibold"></span>
+                        </div>
+
+                        <div class="flex items-center gap-1.5">
+                            <div class="inline-flex rounded-lg bg-slate-800 p-0.5">
+                                <button id="viewBtnJson" type="button" class="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-brand-600 text-white transition-colors">JSON</button>
+                                <button id="viewBtnTable" type="button" class="px-2.5 py-1 rounded-md text-[11px] font-semibold text-slate-400 hover:text-white transition-colors">Tabel Stok</button>
+                            </div>
+                            <button id="btnCopyResponse" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] font-semibold transition-colors">
+                                <i class="fa-regular fa-copy mr-1"></i>Salin
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Response Body: JSON -->
+                    <div id="responseJsonWrap" class="bg-slate-950 p-5 max-h-[420px] overflow-auto code-scroll">
+                        <pre id="responseJsonOutput" class="font-mono text-xs leading-relaxed text-slate-400">// Klik tombol "Kirim Request" di atas untuk menguji endpoint live.</pre>
+                    </div>
+
+                    <!-- Response Body: Table Preview -->
+                    <div id="responseTableWrap" class="hidden bg-white max-h-[420px] overflow-auto">
+                        <div id="responseTableOutput" class="p-6 text-center text-xs text-slate-400">
+                            Belum ada data. Jalankan request terlebih dahulu.
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION 5: CONTOH INTEGRASI -->
+            <section id="contoh-kode" class="scroll-mt-24 space-y-5">
+                <div>
+                    <h2 class="text-xl font-extrabold text-slate-900">Contoh Integrasi Kode</h2>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-1">Cuplikan kode berikut otomatis mengikuti parameter yang Anda pilih di API Playground di atas.</p>
+                </div>
+
+                <div class="bg-slate-950 rounded-2xl border border-slate-800 overflow-hidden shadow-lg">
+                    <div class="flex items-center justify-between px-4 py-2.5 bg-slate-900 border-b border-slate-800 overflow-x-auto">
+                        <div class="flex items-center gap-1" id="codeLangTabs">
+                            <button type="button" data-lang="curl" class="lang-tab active px-3 py-1.5 rounded-lg text-xs font-semibold bg-brand-600 text-white">cURL</button>
+                            <button type="button" data-lang="js" class="lang-tab px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white">JavaScript</button>
+                            <button type="button" data-lang="php" class="lang-tab px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white">PHP</button>
+                            <button type="button" data-lang="python" class="lang-tab px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white">Python</button>
+                        </div>
+                        <button type="button" onclick="copyCurrentSnippet()" class="shrink-0 ml-3 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition-colors">
+                            <i class="fa-regular fa-copy mr-1"></i>Salin Kode
+                        </button>
+                    </div>
+                    <div class="p-5 overflow-x-auto code-scroll">
+                        <pre id="codeSnippetOutput" class="font-mono text-xs leading-relaxed text-slate-200"></pre>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION 6: SKEMA RESPONS & ERROR -->
+            <section id="respons" class="scroll-mt-24 space-y-5">
+                <div>
+                    <h2 class="text-xl font-extrabold text-slate-900">Skema Respons &amp; Kode Status</h2>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-1">Struktur field JSON yang dikembalikan oleh endpoint dan penanganan kode status HTTP.</p>
+                </div>
+
+                <!-- Field Schema Table -->
+                <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-200 text-slate-500">
+                                    <th class="py-3 px-5 font-semibold">Field</th>
+                                    <th class="py-3 px-4 font-semibold">Tipe Data</th>
+                                    <th class="py-3 px-5 font-semibold">Keterangan</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 text-slate-700">
+                                <tr>
+                                    <td class="py-3 px-5 font-mono font-semibold text-slate-900">id_grup</td>
+                                    <td class="py-3 px-4 font-mono text-slate-500">string</td>
+                                    <td class="py-3 px-5">Kode produk/grup unik, misalnya <code class="font-mono">XLA14</code> atau <code class="font-mono">XDA15</code> (fallback: <code class="font-mono">sku</code>, <code class="font-mono">kode</code>, <code class="font-mono">code</code>, <code class="font-mono">id</code>).</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-3 px-5 font-mono font-semibold text-slate-900">Nama kuota</td>
+                                    <td class="py-3 px-4 font-mono text-slate-500">string</td>
+                                    <td class="py-3 px-5">Nama tampilan paket (fallback: <code class="font-mono">Nama_kuota</code>, <code class="font-mono">nama</code>, <code class="font-mono">name</code>).</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-3 px-5 font-mono font-semibold text-slate-900">stok</td>
+                                    <td class="py-3 px-4 font-mono text-slate-500">number | string</td>
+                                    <td class="py-3 px-5">Jumlah stok tersedia. Nilai <code class="font-mono">0</code> menandakan stok habis (fallback: <code class="font-mono">stock</code>, <code class="font-mono">qty</code>).</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-3 px-5 font-mono font-semibold text-slate-900">deskripsi</td>
+                                    <td class="py-3 px-4 font-mono text-slate-500">string | null</td>
+                                    <td class="py-3 px-5">Rincian estimasi perolehan kuota untuk wilayah Area 1 sampai Area 4.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Sample 200 & 500 -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    <div class="bg-slate-950 rounded-2xl border border-slate-800 overflow-hidden">
+                        <div class="px-4 py-2.5 bg-slate-900 border-b border-slate-800 flex items-center justify-between">
+                            <span class="text-xs font-bold text-white">Contoh Respons Sukses</span>
+                            <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono text-[11px] font-bold">200 OK</span>
+                        </div>
+                        <pre class="p-4 font-mono text-[11.5px] leading-relaxed text-slate-200 overflow-x-auto code-scroll">{
+  "status": true,
+  "data": [
+    {
+      "id_grup": "XLA14",
+      "Nama kuota": "SuperMini",
+      "stok": 12,
+      "deskripsi": "Area 1: 13-15GB\nArea 2: 15-17GB\nArea 3: 20-22GB\nArea 4: 30-32GB"
+    },
+    {
+      "id_grup": "XDA15",
+      "Nama kuota": "XDA15",
+      "stok": 4,
+      "deskripsi": "Area 1: 13GB | Area 2: 15GB | Area 3: 20GB | Area 4: 30GB"
+    }
+  ]
+}</pre>
+                    </div>
+
+                    <div class="bg-slate-950 rounded-2xl border border-slate-800 overflow-hidden">
+                        <div class="px-4 py-2.5 bg-slate-900 border-b border-slate-800 flex items-center justify-between">
+                            <span class="text-xs font-bold text-white">Contoh Respons Gagal</span>
+                            <span class="px-2 py-0.5 rounded bg-red-500/20 text-red-300 font-mono text-[11px] font-bold">500 Error</span>
+                        </div>
+                        <pre class="p-4 font-mono text-[11.5px] leading-relaxed text-slate-200 overflow-x-auto code-scroll">{
+  "error": "Gagal mengambil data stok"
+}</pre>
+                        <div class="px-4 pb-4 text-[11px] text-slate-400 leading-relaxed">
+                            Terjadi apabila server upstream tidak merespons, timeout, atau format respons bukan JSON valid. Disarankan menerapkan <em>retry</em> dengan jeda 3–5 detik.
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Footer -->
+            <footer class="pt-8 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+                <span>&copy; 2026 <strong class="text-slate-700">Juragan Paket Data</strong> — PPOB Automations</span>
+                <span class="font-mono text-[11px]">stokakrab-jpdatah2h.vercel.app</span>
+            </footer>
+        </main>
+    </div>
+
+    <script>
+        const PUBLIC_BASE_URL = 'https://stokakrab-jpdatah2h.vercel.app/api/stok-akrab';
+        const ALLOWED_GROUPS = ['XDA', 'XLA', 'ARF', 'XM', 'KDA'];
+        const XLA_DICT = {
+            'XLA14': 'SuperMini', 'XLA20': 'SuperMini V2', 'XLA32': 'Mini',
+            'XLA39': 'Big', 'XLA48': 'Big V2', 'XLA55': 'Jumbo V2',
+            'XLA64': 'Jumbo V3', 'XLA65': 'JUMBO', 'XLA77': 'Megabig V2', 'XLA89': 'MegaBig'
+        };
+
+        let selectedGroup = '';
+        let currentLang = 'curl';
+        let lastRawJsonString = '';
+        let lastNormalizedItems = [];
+
+        // --- Toast Helper ---
+        let toastTimer;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMessage').textContent = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 2200);
+        }
+
+        function copyText(text, msg = 'Disalin ke clipboard') {
+            if (!text) return;
+            navigator.clipboard.writeText(text).then(() => showToast(msg)).catch(() => {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                ta.remove();
+                showToast(msg);
+            });
+        }
+
+        // --- Mobile Drawer ---
+        const mobileDrawer = document.getElementById('mobileDrawer');
+        const desktopNav = document.getElementById('desktopNav');
+        const mobileNavLinks = document.getElementById('mobileNavLinks');
+        mobileNavLinks.innerHTML = desktopNav.innerHTML;
+
+        function toggleDrawer(open) {
+            mobileDrawer.classList.toggle('hidden', !open);
+        }
+        document.getElementById('mobileMenuBtn').addEventListener('click', () => toggleDrawer(true));
+        document.getElementById('closeDrawerBtn').addEventListener('click', () => toggleDrawer(false));
+        document.getElementById('mobileOverlay').addEventListener('click', () => toggleDrawer(false));
+        mobileNavLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => toggleDrawer(false)));
+
+        // --- Scroll Spy for Sidebar ---
+        const sections = document.querySelectorAll('main section[id]');
+        const navLinks = document.querySelectorAll('#desktopNav a');
+        window.addEventListener('scroll', () => {
+            let current = 'ringkasan';
+            sections.forEach(sec => {
+                if (window.scrollY >= sec.offsetTop - 130) {
+                    current = sec.id;
+                }
+            });
+            navLinks.forEach(link => {
+                link.classList.toggle('active', link.getAttribute('href') === `#${current}`);
+            });
+        }, { passive: true });
+
+        // --- Build URLs ---
+        function buildDisplayUrl() {
+            const url = new URL(PUBLIC_BASE_URL);
+            const kode = document.getElementById('pgKodeProduk').value.trim().toUpperCase();
+            if (selectedGroup) url.searchParams.set('id_grup', selectedGroup);
+            if (kode) url.searchParams.set('kode_produk', kode);
+            return url.toString();
+        }
+
+        function buildFetchUrl() {
+            const isSameOrigin = window.location.hostname === 'stokakrab-jpdatah2h.vercel.app' ||
+                                 window.location.hostname === 'localhost' ||
+                                 window.location.hostname === '127.0.0.1';
+            const base = isSameOrigin ? `${window.location.origin}/api/stok-akrab` : PUBLIC_BASE_URL;
+            const url = new URL(base);
+            const kode = document.getElementById('pgKodeProduk').value.trim().toUpperCase();
+            if (selectedGroup) url.searchParams.set('id_grup', selectedGroup);
+            if (kode) url.searchParams.set('kode_produk', kode);
+            return url.toString();
+        }
+
+        function updatePreviewAndSnippets() {
+            const fullUrl = buildDisplayUrl();
+            document.getElementById('pgPreviewUrl').value = fullUrl;
+            renderCodeSnippet(fullUrl);
+        }
+
+        // --- Code Snippets ---
+        function renderCodeSnippet(url) {
+            const snippets = {
+                curl: `curl -X GET "${url}" \\\n  -H "Accept: application/json"`,
+                js: `async function getStokAkrab() {\n  const response = await fetch("${url}", {\n    method: "GET",\n    headers: {\n      "Accept": "application/json"\n    }\n  });\n\n  if (!response.ok) {\n    throw new Error(\`HTTP error! status: \${response.status}\`);\n  }\n\n  const data = await response.json();\n  console.log(data);\n}\n\ngetStokAkrab();`,
+                php: `<?php\n$curl = curl_init();\n\ncurl_setopt_array($curl, [\n    CURLOPT_URL => "${url}",\n    CURLOPT_RETURNTRANSFER => true,\n    CURLOPT_HTTPHEADER => [\n        "Accept: application/json"\n    ],\n]);\n\n$response = curl_exec($curl);\ncurl_close($curl);\n\n$data = json_decode($response, true);\nprint_r($data);`,
+                python: `import requests\n\nurl = "${url}"\nheaders = {"Accept": "application/json"}\n\nresponse = requests.get(url, headers=headers, timeout=15)\nresponse.raise_for_status()\n\ndata = response.json()\nprint(data)`
+            };
+            document.getElementById('codeSnippetOutput').textContent = snippets[currentLang];
+        }
+
+        function copyCurrentSnippet() {
+            copyText(document.getElementById('codeSnippetOutput').textContent, `Kode ${currentLang.toUpperCase()} disalin`);
+        }
+
+        // Language Tabs
+        document.querySelectorAll('.lang-tab').forEach(btn => {
+            btn.addEventListener('click', () => {
+                currentLang = btn.dataset.lang;
+                document.querySelectorAll('.lang-tab').forEach(b => {
+                    b.classList.remove('bg-brand-600', 'text-white');
+                    b.classList.add('text-slate-400');
+                });
+                btn.classList.add('bg-brand-600', 'text-white');
+                btn.classList.remove('text-slate-400');
+                updatePreviewAndSnippets();
+            });
+        });
+
+        // Group Pills
+        document.querySelectorAll('.pg-pill').forEach(btn => {
+            btn.addEventListener('click', () => {
+                selectedGroup = btn.dataset.group;
+                document.querySelectorAll('.pg-pill').forEach(b => {
+                    b.classList.remove('bg-brand-600', 'text-white', 'shadow-sm');
+                    b.classList.add('bg-white', 'text-slate-600', 'border', 'border-slate-200');
+                });
+                btn.classList.add('bg-brand-600', 'text-white', 'shadow-sm');
+                btn.classList.remove('bg-white', 'text-slate-600', 'border', 'border-slate-200');
+                updatePreviewAndSnippets();
+            });
+        });
+
+        document.getElementById('pgKodeProduk').addEventListener('input', updatePreviewAndSnippets);
+
+        // --- JSON Syntax Highlighter ---
+        function syntaxHighlight(jsonStr) {
+            const escaped = jsonStr
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+            return escaped.replace(
+                /("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g,
+                (match) => {
+                    let cls = 'json-number';
+                    if (/^"/.test(match)) {
+                        cls = /:$/.test(match) ? 'json-key' : 'json-string';
+                    } else if (/true|false/.test(match)) {
+                        cls = 'json-boolean';
+                    } else if (/null/.test(match)) {
+                        cls = 'json-null';
+                    }
+                    return `<span class="${cls}">${match}</span>`;
+                }
+            );
+        }
+
+        // --- Normalize & Filter Data ---
+        function normalizeAndFilter(rawData, strictFilter) {
+            const rawList = Array.isArray(rawData) ? rawData : (Array.isArray(rawData?.data) ? rawData.data : []);
+            const kodeInput = document.getElementById('pgKodeProduk').value.trim().toUpperCase();
+            const normalized = [];
+
+            rawList.forEach(item => {
+                const inner = (item && item.data && typeof item.data === 'object') ? item.data : item;
+                if (!inner || typeof inner !== 'object') return;
+
+                const code = String(inner.id_grup || inner.sku || inner.kode || inner.code || inner.id || '').toUpperCase();
+                if (!code) return;
+
+                if (strictFilter) {
+                    const inAllowed = ALLOWED_GROUPS.some(prefix => code.startsWith(prefix));
+                    const isExcluded = /[0-9][MA]$/i.test(code) || code === 'ARF55';
+                    if (!inAllowed || isExcluded) return;
+                }
+
+                if (selectedGroup && !code.startsWith(selectedGroup)) return;
+                if (kodeInput && !code.includes(kodeInput)) return;
+
+                const rawStock = inner.stok !== undefined ? inner.stok : (inner.stock !== undefined ? inner.stock : (inner.qty ?? 0));
+                let name = inner['Nama kuota'] || inner.Nama_kuota || inner.nama || inner.name || '';
+                const desc = inner.deskripsi || null;
+
+                if (strictFilter && rawStock == 0 && !desc && !String(name).trim()) return;
+
+                if (code.startsWith('XM') || code.startsWith('KDA') || code.startsWith('ARF')) {
+                    name = code;
+                } else if (!name || name === rawStock || name === code) {
+                    name = XLA_DICT[code] || code;
+                }
+
+                const numStock = typeof rawStock === 'string'
+                    ? (parseInt(rawStock.replace(/\D/g, ''), 10) || 0)
+                    : parseInt(rawStock || 0, 10);
+
+                normalized.push({
+                    code,
+                    name,
+                    stock: rawStock,
+                    numStock,
+                    desc: desc || '-',
+                    raw: item
+                });
+            });
+
+            normalized.sort((a, b) => {
+                const numA = parseInt(a.code.replace(/\D/g, ''), 10) || 0;
+                const numB = parseInt(b.code.replace(/\D/g, ''), 10) || 0;
+                if (numA === numB) return a.code.localeCompare(b.code);
+                return numA - numB;
+            });
+
+            return normalized;
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+        }
+
+        function renderStockTable(items) {
+            const container = document.getElementById('responseTableOutput');
+            if (!items.length) {
+                container.innerHTML = `<div class="p-8 text-center text-xs text-slate-500">Tidak ada produk yang cocok dengan filter saat ini.</div>`;
+                return;
+            }
+
+            const rows = items.map(item => {
+                const isReady = item.numStock > 0 || String(item.stock).toLowerCase().includes('tersedia');
+                const badge = isReady
+                    ? `<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold text-[10px]">${item.numStock} PCS</span>`
+                    : `<span class="px-2 py-0.5 rounded-full bg-red-50 text-red-600 border border-red-200 font-bold text-[10px]">HABIS</span>`;
+
+                return `
+                    <tr class="hover:bg-slate-50">
+                        <td class="py-2.5 px-4 font-mono font-bold text-slate-900 whitespace-nowrap">${escapeHtml(item.code)}</td>
+                        <td class="py-2.5 px-4 font-semibold text-slate-700 whitespace-nowrap">${escapeHtml(item.name)}</td>
+                        <td class="py-2.5 px-4 whitespace-nowrap">${badge}</td>
+                        <td class="py-2.5 px-4 text-slate-600 text-[11px] leading-relaxed">${escapeHtml(item.desc).replace(/\n/g, ' • ')}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            container.innerHTML = `
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 sticky top-0">
+                        <tr>
+                            <th class="py-2.5 px-4 font-semibold">Kode</th>
+                            <th class="py-2.5 px-4 font-semibold">Nama Paket</th>
+                            <th class="py-2.5 px-4 font-semibold">Stok</th>
+                            <th class="py-2.5 px-4 font-semibold">Deskripsi Area</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">${rows}</tbody>
+                </table>
+            `;
+        }
+
+        // --- Switch Response View (JSON vs Table) ---
+        const viewBtnJson = document.getElementById('viewBtnJson');
+        const viewBtnTable = document.getElementById('viewBtnTable');
+        const responseJsonWrap = document.getElementById('responseJsonWrap');
+        const responseTableWrap = document.getElementById('responseTableWrap');
+
+        function setResponseView(mode) {
+            const isJson = mode === 'json';
+            responseJsonWrap.classList.toggle('hidden', !isJson);
+            responseTableWrap.classList.toggle('hidden', isJson);
+
+            viewBtnJson.classList.toggle('bg-brand-600', isJson);
+            viewBtnJson.classList.toggle('text-white', isJson);
+            viewBtnJson.classList.toggle('text-slate-400', !isJson);
+
+            viewBtnTable.classList.toggle('bg-brand-600', !isJson);
+            viewBtnTable.classList.toggle('text-white', !isJson);
+            viewBtnTable.classList.toggle('text-slate-400', isJson);
+        }
+
+        viewBtnJson.addEventListener('click', () => setResponseView('json'));
+        viewBtnTable.addEventListener('click', () => setResponseView('table'));
+
+        document.getElementById('btnCopyResponse').addEventListener('click', () => {
+            if (!lastRawJsonString) {
+                showToast('Belum ada respons untuk disalin');
+                return;
+            }
+            copyText(lastRawJsonString, 'Respons JSON disalin');
+        });
+
+        // --- Execute Live Request ---
+        document.getElementById('btnSendRequest').addEventListener('click', async () => {
+            const btn = document.getElementById('btnSendRequest');
+            const icon = document.getElementById('btnSendIcon');
+            const statusBadge = document.getElementById('resStatusBadge');
+            const latencyEl = document.getElementById('resLatency');
+            const countEl = document.getElementById('resCount');
+            const jsonOut = document.getElementById('responseJsonOutput');
+            const strictFilter = document.getElementById('pgStrictFilter').checked;
+
+            btn.disabled = true;
+            btn.classList.add('opacity-75');
+            icon.className = 'fa-solid fa-circle-notch fa-spin text-[11px]';
+            statusBadge.className = 'px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 font-mono text-[11px] font-semibold';
+            statusBadge.textContent = 'Memuat...';
+            latencyEl.classList.add('hidden');
+            countEl.classList.add('hidden');
+
+            const startTime = performance.now();
+            const fetchUrl = buildFetchUrl();
+
+            try {
+                const res = await fetch(fetchUrl, {
+                    headers: { 'Accept': 'application/json' }
+                });
+                const duration = Math.round(performance.now() - startTime);
+                const data = await res.json();
+
+                lastNormalizedItems = normalizeAndFilter(data, strictFilter);
+                const displayPayload = strictFilter
+                    ? {
+                        status: true,
+                        filtered_groups: selectedGroup ? [selectedGroup] : ALLOWED_GROUPS,
+                        total: lastNormalizedItems.length,
+                        data: lastNormalizedItems.map(i => i.raw)
+                    }
+                    : data;
+
+                lastRawJsonString = JSON.stringify(displayPayload, null, 2);
+                jsonOut.innerHTML = syntaxHighlight(lastRawJsonString);
+                renderStockTable(lastNormalizedItems);
+
+                statusBadge.className = res.ok
+                    ? 'px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 font-mono text-[11px] font-bold'
+                    : 'px-2 py-0.5 rounded-md bg-red-500/20 text-red-300 font-mono text-[11px] font-bold';
+                statusBadge.textContent = `${res.status} ${res.statusText || (res.ok ? 'OK' : 'ERROR')}`;
+
+                latencyEl.textContent = `${duration} ms`;
+                latencyEl.classList.remove('hidden');
+
+                countEl.textContent = `${lastNormalizedItems.length} item`;
+                countEl.classList.remove('hidden');
+            } catch (err) {
+                const duration = Math.round(performance.now() - startTime);
+                const errorPayload = {
+                    error: 'Gagal terhubung ke endpoint API',
+                    detail: err.message,
+                    catatan: 'Pastikan halaman diakses dari domain stokakrab-jpdatah2h.vercel.app atau aktifkan header CORS (Access-Control-Allow-Origin: *) di api/stok-akrab.js jika diakses dari domain lain.'
+                };
+                lastRawJsonString = JSON.stringify(errorPayload, null, 2);
+                jsonOut.innerHTML = syntaxHighlight(lastRawJsonString);
+                document.getElementById('responseTableOutput').innerHTML = `<div class="p-6 text-center text-xs text-red-500 font-medium">${escapeHtml(errorPayload.catatan)}</div>`;
+
+                statusBadge.className = 'px-2 py-0.5 rounded-md bg-red-500/20 text-red-300 font-mono text-[11px] font-bold';
+                statusBadge.textContent = 'NETWORK / CORS ERROR';
+                latencyEl.textContent = `${duration} ms`;
+                latencyEl.classList.remove('hidden');
+            } finally {
+                btn.disabled = false;
+                btn.classList.remove('opacity-75');
+                icon.className = 'fa-solid fa-paper-plane text-[11px]';
+            }
+        });
+
+        // Init
+        updatePreviewAndSnippets();
+    </script>
+</body>
+</html>
