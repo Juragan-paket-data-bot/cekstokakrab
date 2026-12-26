@@ -83,9 +83,9 @@
 
 <body class="text-gray-800 antialiased font-sans selection:bg-brand-light selection:text-brand-dark w-full h-[100dvh] flex flex-col overflow-hidden">
 
-    <!-- SPLASH SCREEN (GAMBAR KETIKA MASUK APLIKASI) -->
-    <div id="appSplashScreen" class="fixed inset-0 z-50 bg-[#064e3b] flex flex-col items-center justify-center transition-opacity duration-500">
-        <img src="./splash.png" alt="Splash Screen" class="w-full h-full object-cover">
+   <!-- SPLASH SCREEN (GAMBAR KETIKA MASUK APLIKASI) -->
+    <div id="appSplashScreen" class="fixed inset-0 z-50 bg-[#064e3b] flex items-center justify-center transition-opacity duration-500">
+        <img src="./splash.png" alt="Splash Screen" loading="eager" fetchpriority="high" class="w-full h-full object-contain">
     </div>
 
     <!-- Top Bar -->
@@ -952,14 +952,14 @@
         document.getElementById('btnCekStok').addEventListener('click', () => loadStokData(false));
         window.addEventListener('DOMContentLoaded', () => loadStokData(false));
         
-        // --- Hilangkan Splash Screen Otomatis ---
-        window.addEventListener('DOMContentLoaded', () => {
+       // --- Hilangkan Splash Screen Otomatis (Jeda 4 Detik setelah selesai dimuat) ---
+        window.addEventListener('load', () => {
             const splash = document.getElementById('appSplashScreen');
             if (splash) {
                 setTimeout(() => {
                     splash.classList.add('opacity-0', 'pointer-events-none');
                     setTimeout(() => splash.remove(), 500);
-                }, 1500);
+                }, 4000);
             }
         });
     </script>
