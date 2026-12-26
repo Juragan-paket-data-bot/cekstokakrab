@@ -1,977 +1,277 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    
-    <!-- Konfigurasi Full Screen & PWA (Android & iOS) -->
-    <meta name="theme-color" content="#064e3b">
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="Stok Akrab">
-    <link rel="manifest" href="manifest.json">
-    <link rel="icon" type="image/png" href="./icon-192.png">
-    <link rel="apple-touch-icon" href="./icon-512.png">
+const UPSTREAM_URL = 'https://apistokakrab.my.id/api.php';
+const XDA_UPSTREAM_URL =
+  process.env.XDA_UPSTREAM_URL || 'https://juraganxl.my.id/api/regulers';
+const XDA_API_KEY =
+  process.env.XDA_API_KEY || 'bunderkananbunderkanankirikotaksegitigaatas';
 
-    <title>Cek Stok Akrab</title>
-    
-    <!-- Memuat Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    
-    <!-- Memuat Font Google (Poppins) -->
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-    
-    <!-- Memuat Ikon FontAwesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+const ALLOWED_PREFIXES = ['XDA', 'XLA', 'ARF', 'XM', 'KDA'];
+const NON_XDA_PREFIXES = ['XLA', 'ARF', 'XM', 'KDA'];
 
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: { sans: ['Poppins', 'sans-serif'] },
-                    colors: { 
-                        brand: {
-                            main: '#10b981',
-                            dark: '#059669',
-                            light: '#d1fae5'
-                        },
-                        surface: {
-                            bg: '#f8fafc',
-                            card: '#ffffff',
-                            border: '#e2e8f0'
-                        }
-                    }
-                }
-            }
-        }
-    </script>
+const ALLOWED_XDA_CODES = new Set([
+  'XDA13',
+  'XDA18',
+  'XDA23',
+  'XDA28',
+  'XDA33',
+  'XDA38',
+  'XDA43',
+  'XDA48',
+  'XDA58',
+  'XDA68',
+  'XDA78',
+  'XDA88',
+]);
 
-    <style>
-        input[type="number"]::-webkit-inner-spin-button,
-        input[type="number"]::-webkit-outer-spin-button {
-            -webkit-appearance: none;
-            margin: 0;
-        }
-        input[type="number"] {
-            -moz-appearance: textfield;
-            appearance: textfield;
-        }
+const EXCLUDED_EXACT = new Set(['ARF55']);
+const EXCLUDED_SUFFIX_REGEX = /[0-9][MA]$/i;
 
-        html, body {
-            width: 100%;
-            height: 100dvh;
-            max-width: 100%;
-            overflow: hidden;
-            overscroll-behavior-y: contain;
-            margin: 0;
-            padding: 0;
-            -webkit-tap-highlight-color: transparent;
-            user-select: none;
-        }
+// Caching ringan di memori instance (30 detik) & timeout upstream (10 detik)
+const CACHE_TTL_MS = 30 * 1000;
+const FETCH_TIMEOUT_MS = 10 * 1000;
 
-        body {
-            padding-top: env(safe-area-inset-top);
-            padding-bottom: env(safe-area-inset-bottom);
-            background-color: #064e3b;
-        }
-        
-        .scrollbar-hide::-webkit-scrollbar { display: none; }
-        .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
-    </style>
-</head>
+let memoryCache = {
+  timestamp: 0,
+  items: null,
+};
 
-<body class="text-gray-800 antialiased font-sans selection:bg-brand-light selection:text-brand-dark w-full h-[100dvh] flex flex-col overflow-hidden">
+function setCorsHeaders(res) {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Accept');
+}
 
-    <!-- SPLASH SCREEN (GAMBAR KETIKA MASUK APLIKASI) -->
-    <div id="appSplashScreen" class="fixed inset-0 z-50 bg-[#064e3b] flex flex-col items-center justify-center transition-opacity duration-500
-        <img src="./splash.png" alt="Splash Screen" class="w-full h-full object-cover"> -->
+function extractProductCode(item) {
+  const inner = item?.data && typeof item.data === 'object' ? item.data : item;
+  return String(
+    inner?.config ||
+      inner?.id_grup ||
+      inner?.sku ||
+      inner?.kode ||
+      inner?.code ||
+      inner?.id ||
+      ''
+  )
+    .trim()
+    .toUpperCase();
+}
 
-    </div>
+function formatQuotaAllocation(quota) {
+  if (!quota) return null;
+  if (typeof quota === 'string') return quota;
+  if (typeof quota === 'object') {
+    return Object.entries(quota)
+      .map(([area, val]) => `${area}: ${val}GB`)
+      .join(', ');
+  }
+  return String(quota);
+}
 
-    <!-- Top Bar -->
-    <div class="shrink-0 bg-[#064e3b] text-brand-main text-[8.5px] sm:text-[10px] font-bold text-center py-1 tracking-wider w-full">
-        <i class="fa-solid fa-circle text-[6px] mr-1 animate-pulse"></i> SISTEM AKTIF 24 JAM 
-        <i class="fa-solid fa-circle text-[5px] mx-1 opacity-50 text-white"></i> <span class="text-white">PROSES INSTAN DETIK ITU JUGA!</span>
-    </div>
+// Validasi ketat untuk grup non-XDA (XLA, ARF, XM, KDA)
+function isValidNonXdaItem(item) {
+  const inner = item?.data && typeof item.data === 'object' ? item.data : item;
+  if (!inner || typeof inner !== 'object') return false;
 
-    <!-- Main App Shell -->
-    <div class="flex-1 min-h-0 flex flex-col bg-white w-full overflow-hidden">
+  const code = extractProductCode(item);
+  if (!code) return false;
 
-        <!-- Navigasi Compact -->
-        <nav class="shrink-0 w-full px-3 py-1.5 flex justify-between items-center bg-white border-b border-surface-border">
-            <div class="flex items-center gap-2">
-                <div class="w-7 h-7 sm:w-8 sm:h-8 bg-brand-main rounded-lg flex items-center justify-center text-white shadow-sm shadow-brand-main/30 transform -rotate-3">
-                    <i class="fa-solid fa-bolt text-xs sm:text-sm transform rotate-3"></i>
-                </div>
-                <div class="flex flex-col">
-                    <span class="text-gray-900 font-black text-[12.5px] sm:text-[15px] leading-none tracking-tight">JURAGAN PAKET DATA</span>
-                    <span class="text-brand-dark text-[7.5px] sm:text-[9px] font-bold tracking-[0.14em] uppercase mt-0.5">PPOB Automations</span>
-                </div>
-            </div>
-            <div class="flex items-center gap-1.5">
-                <!-- Tombol Install App (Muncul otomatis jika belum diinstall sebagai PWA) -->
-                <button id="btnInstallApp" class="hidden items-center gap-1 px-2 py-0.5 rounded-full bg-gray-900 text-white text-[9.5px] sm:text-xs font-bold shadow-sm active:scale-95 transition-all">
-                    <i class="fa-solid fa-download text-[8.5px] text-brand-main"></i>
-                    <span>Install App</span>
-                </button>
-                <div class="flex items-center gap-1 px-2 py-0.5 rounded-full border border-brand-light bg-brand-light/50 text-brand-dark text-[9.5px] sm:text-xs font-semibold">
-                    <i class="fa-solid fa-bolt text-[8.5px] text-brand-main"></i>
-                    <span>Online</span>
-                </div>
-            </div>
-        </nav>
+  const isAllowedGroup = NON_XDA_PREFIXES.some((prefix) => code.startsWith(prefix));
+  if (!isAllowedGroup) return false;
 
-        <!-- Tab Navigasi -->
-        <div class="shrink-0 flex border-b border-surface-border bg-gray-50 h-9 sm:h-10 w-full">
-            <button id="tabBtnStok" class="flex-1 text-[11px] sm:text-xs font-bold text-brand-main border-b-[2.5px] border-brand-main bg-white transition-all flex items-center justify-center gap-1.5 outline-none">
-                <i class="fa-solid fa-boxes-stacked text-xs"></i>Stok Akrab
-            </button>
-            <button id="tabBtnKuota" class="flex-1 text-[11px] sm:text-xs font-semibold text-gray-400 border-b-[2.5px] border-transparent hover:text-gray-600 transition-all flex items-center justify-center gap-1.5 outline-none">
-                <i class="fa-solid fa-mobile-screen text-xs"></i>Cek Kuota
-            </button>
-            <button id="tabBtnArea" class="flex-1 text-[11px] sm:text-xs font-semibold text-gray-400 border-b-[2.5px] border-transparent hover:text-gray-600 transition-all flex items-center justify-center gap-1.5 outline-none">
-                <i class="fa-solid fa-map-location-dot text-xs"></i>Cek Area
-            </button>
-        </div>
+  if (EXCLUDED_EXACT.has(code) || EXCLUDED_SUFFIX_REGEX.test(code)) return false;
 
-        <!-- ============================================== -->
-        <!-- TAB: STOK AKRAB -->
-        <!-- ============================================== -->
-        <div id="tabContentStok" class="flex-1 min-h-0 flex flex-col p-2 w-full relative overflow-y-auto scrollbar-hide overscroll-contain">
-            
-            <!-- Indikator Pull-to-Refresh -->
-            <div id="pullToRefreshIndicator" class="w-full overflow-hidden flex items-center justify-center shrink-0 transition-all duration-200 ease-out" style="height: 0px; opacity: 0;">
-                <div class="flex items-center gap-1.5 py-1 px-3 rounded-full bg-brand-light/70 border border-brand-light text-brand-dark text-[10px] font-bold">
-                    <i id="ptrIcon" class="fa-solid fa-arrow-down text-[10px] transition-transform duration-200"></i>
-                    <span id="ptrText">Tarik ke bawah untuk refresh</span>
-                </div>
-            </div>
+  const stock =
+    inner.stok !== undefined
+      ? inner.stok
+      : inner.stock !== undefined
+        ? inner.stock
+        : (inner.qty ?? 0);
+  const name = inner['Nama kuota'] || inner.Nama_kuota || inner.nama || inner.name || '';
+  const desc = inner.deskripsi || null;
 
-            <div id="loadingStok" class="hidden absolute inset-0 z-20 bg-white/90 backdrop-blur-sm flex-col items-center justify-center gap-2">
-                <i class="fa-solid fa-boxes-packing fa-bounce text-3xl text-brand-main"></i>
-                <span class="text-brand-dark text-[11px] font-bold animate-pulse tracking-wide">MEMUAT DATA STOK...</span>
-            </div>
-            
-            <!-- MENU FILTER GRUP: Grid 5x2 (Tanpa Scroll Samping) -->
-            <div class="w-full mb-2 shrink-0">
-                <div class="grid grid-cols-5 gap-1.5 w-full" id="groupFilters">
-                    <button class="filter-btn active py-1 rounded-lg bg-brand-main text-white text-[10.5px] sm:text-xs font-bold transition-all shadow-sm shadow-brand-main/30 text-center" data-group="XDA">XDA</button>
-                    <button class="filter-btn py-1 rounded-lg bg-gray-100 border border-gray-200 text-gray-500 text-[10.5px] sm:text-xs font-bold transition-all text-center" data-group="XLA">XLA</button>
-                    <button class="filter-btn py-1 rounded-lg bg-gray-100 border border-gray-200 text-gray-500 text-[10.5px] sm:text-xs font-bold transition-all text-center" data-group="ARF">ARF</button>
-                    <button class="filter-btn py-1 rounded-lg bg-gray-100 border border-gray-200 text-gray-500 text-[10.5px] sm:text-xs font-bold transition-all text-center" data-group="XM">XM</button>
-                    <button class="filter-btn py-1 rounded-lg bg-gray-100 border border-gray-200 text-gray-500 text-[10.5px] sm:text-xs font-bold transition-all text-center" data-group="KDA">KDA</button>
-                    <button class="filter-btn py-1 rounded-lg bg-gray-100 border border-gray-200 text-gray-500 text-[10.5px] sm:text-xs font-bold transition-all text-center" data-group="KUB">KUB</button>
-                    <button class="filter-btn py-1 rounded-lg bg-gray-100 border border-gray-200 text-gray-500 text-[10.5px] sm:text-xs font-bold transition-all text-center" data-group="XAD">XAD</button>
-                    <button class="filter-btn py-1 rounded-lg bg-gray-100 border border-gray-200 text-gray-500 text-[10.5px] sm:text-xs font-bold transition-all text-center" data-group="V">V</button>
-                    <button class="filter-btn py-1 rounded-lg bg-gray-100 border border-gray-200 text-gray-500 text-[10.5px] sm:text-xs font-bold transition-all text-center" data-group="XAX">XAX</button>
-                    <button class="filter-btn py-1 rounded-lg bg-gray-100 border border-gray-200 text-gray-500 text-[10.5px] sm:text-xs font-bold transition-all text-center" data-group="ART">ART</button>
-                </div>
-            </div>
+  if (stock == 0 && !desc && !String(name).trim()) return false;
 
-            <!-- CONTAINER STOK PER GRUP (3 Kolom, pas 12 produk = 4 baris) -->
-            <div id="stokContainer" class="w-full">
-                <!-- Item stok di-inject via JS -->
-            </div>
+  return true;
+}
 
-            <!-- Tombol Refresh (Langsung menempel rapi di bawah daftar stok) -->
-            <div class="mt-2 pb-1 w-full shrink-0">
-                <button id="btnCekStok" class="w-full bg-gray-900 active:bg-black text-white font-bold py-2 rounded-xl shadow transition-all active:scale-[0.98] flex items-center justify-center gap-2 outline-none">
-                    <i class="fa-solid fa-rotate text-xs"></i>
-                    <span class="text-xs">Refresh Stok</span>
-                </button>
-            </div>
-        </div>
+// Normalisasi & validasi ketat khusus 12 kode XDA dari juraganxl.my.id
+function normalizeXdaItem(item) {
+  if (!item || typeof item !== 'object') return null;
 
-        <!-- ============================================== -->
-        <!-- TAB: CEK KUOTA -->
-        <!-- ============================================== -->
-        <div id="tabContentKuota" class="hidden flex-1 min-h-0 flex-col p-3 bg-gray-50/50 w-full relative overflow-y-auto scrollbar-hide">
-            <form id="cekForm" class="w-full mb-3 shrink-0">
-                <div class="flex gap-2 w-full">
-                    <div class="relative flex-1">
-                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                            <i class="fa-solid fa-mobile-screen-button text-gray-400 text-sm"></i>
-                        </div>
-                        <input type="number" id="inputNomor" placeholder="Masukkan Nomor HP..." required pattern="\d*"
-                            class="w-full pl-9 pr-3 py-2.5 bg-white border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-main/50 focus:border-brand-main transition-all font-medium text-gray-800 placeholder-gray-400 text-sm shadow-sm">
-                    </div>
-                    <button type="submit" id="btnSubmit" 
-                        class="shrink-0 bg-brand-main active:bg-brand-dark text-white font-bold px-4 rounded-xl shadow-md shadow-brand-main/30 transition-all active:scale-95 flex items-center justify-center outline-none">
-                        <span class="text-xs">Cek</span>
-                        <i class="fa-solid fa-arrow-right ml-1.5 text-xs"></i>
-                    </button>
-                </div>
-            </form>
+  const code = String(item.config || '').trim().toUpperCase();
+  if (!ALLOWED_XDA_CODES.has(code)) return null;
 
-            <div id="loading" class="hidden mt-6 flex-col items-center justify-center gap-2">
-                <i class="fa-solid fa-circle-notch fa-spin text-2xl text-brand-main"></i>
-                <span class="text-brand-dark text-[11px] font-bold animate-pulse tracking-wide">MENCARI DATA...</span>
-            </div>
-            
-            <div id="errorMsg" class="hidden mt-2 w-full bg-red-50 border border-red-200 text-red-600 p-3 rounded-xl text-xs items-center gap-2">
-                <i class="fa-solid fa-circle-exclamation shrink-0 text-base"></i>
-                <span id="errorText">Nomor yang diinput salah atau sistem sedang dalam gangguan.</span>
-            </div>
+  const count = Number(item.count ?? 0);
+  const open = Boolean(item.open);
+  const quotaAllocation = item.quota_allocation ?? null;
 
-            <!-- Hasil Cek Kuota -->
-            <div id="resultArea" class="hidden flex-col gap-3 w-full pb-2">
-                
-                <!-- Info Kartu -->
-                <div class="bg-white p-3 rounded-xl border border-gray-200 shadow-sm w-full">
-                    <h2 class="text-xs font-bold text-gray-800 mb-2.5 pb-2 border-b border-gray-100 flex items-center gap-1.5">
-                        <i class="fa-solid fa-address-card text-brand-main"></i> Informasi Kartu
-                    </h2>
-                    
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 w-full">
-                        <div class="bg-gray-50 p-2.5 rounded-lg border border-gray-100">
-                            <span class="text-[9px] text-gray-400 font-semibold uppercase tracking-wider block">Nomor HP</span>
-                            <span id="resNomor" class="font-bold text-gray-800 text-xs truncate block w-full">-</span>
-                        </div>
-                        <div class="bg-gray-50 p-2.5 rounded-lg border border-gray-100">
-                            <span class="text-[9px] text-gray-400 font-semibold uppercase tracking-wider block">Operator</span>
-                            <span id="resOperator" class="font-black text-brand-main text-xs truncate block w-full">-</span>
-                        </div>
-                        <div class="bg-gray-50 p-2.5 rounded-lg border border-gray-100">
-                            <span class="text-[9px] text-gray-400 font-semibold uppercase tracking-wider block">Masa Aktif</span>
-                            <span id="resExp" class="font-bold text-gray-800 text-xs truncate block w-full">-</span>
-                        </div>
-                        <div class="bg-red-50 p-2.5 rounded-lg border border-red-100">
-                            <span class="text-[9px] text-red-400 font-semibold uppercase tracking-wider block">Masa Tenggang</span>
-                            <span id="resGrace" class="font-bold text-red-600 text-xs truncate block w-full">-</span>
-                        </div>
-                    </div>
-                </div>
+  return {
+    id_grup: code,
+    stok: open ? count : 0,
+    'Nama kuota': code,
+    deskripsi: formatQuotaAllocation(quotaAllocation),
+    config: code,
+    count,
+    open,
+    quota_allocation: quotaAllocation,
+  };
+}
 
-                <!-- Container Paket Aktif -->
-                <div class="bg-white p-3 rounded-xl border border-gray-200 shadow-sm w-full">
-                    <h2 class="text-xs font-bold text-gray-800 mb-2.5 pb-2 border-b border-gray-100 flex items-center gap-1.5">
-                        <i class="fa-solid fa-box-open text-brand-main"></i> Rincian Paket Aktif
-                    </h2>
-                    <div id="packagesContainer" class="flex flex-col gap-2.5 w-full">
-                        <!-- Paket di-load via JS -->
-                    </div>
-                </div>
+async function fetchJsonWithTimeout(url, extraHeaders = {}) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
 
-            </div>
-        </div>
+  try {
+    const response = await fetch(url, {
+      headers: {
+        Accept: 'application/json',
+        ...extraHeaders,
+      },
+      signal: controller.signal,
+    });
 
-        <!-- ============================================== -->
-        <!-- TAB: CEK AREA (Mobile List, Tanpa Scroll Samping) -->
-        <!-- ============================================== -->
-        <div id="tabContentArea" class="hidden flex-1 min-h-0 flex-col p-2.5 bg-gray-50/50 w-full relative">
-            
-            <!-- Kolom Pencarian -->
-            <div class="relative w-full mb-2.5 shrink-0">
-                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 transform -translate-y-1/2 text-gray-400 text-sm"></i>
-                <input type="text" id="inputSearchArea" placeholder="Ketik Kota, Kabupaten, atau Provinsi..." 
-                    class="w-full pl-9 pr-3 py-2.5 bg-white border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-main/50 focus:border-brand-main transition-all font-medium text-gray-800 placeholder-gray-400 text-xs shadow-sm">
-            </div>
+    if (!response.ok) {
+      throw new Error(`Upstream HTTP ${response.status} (${url})`);
+    }
 
-            <!-- Daftar Area Mobile Friendly -->
-            <div id="areaListContainer" class="flex-1 min-h-0 overflow-y-auto scrollbar-hide rounded-xl border border-gray-200 bg-white divide-y divide-gray-100">
-                <!-- Item area di-inject via JS -->
-            </div>
+    return await response.json();
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
-        </div>
-    </div>
+async function fetchUpstreamStrictItems() {
+  const [otherResult, xdaResult] = await Promise.allSettled([
+    fetchJsonWithTimeout(UPSTREAM_URL),
+    fetchJsonWithTimeout(XDA_UPSTREAM_URL, { 'x-api-key': XDA_API_KEY }),
+  ]);
 
-    <script>
-        // --- Registrasi Service Worker & PWA Full Screen ---
-        if ('serviceWorker' in navigator) {
-            window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./sw.js').catch(() => {});
-            });
-        }
+  const otherOk = otherResult.status === 'fulfilled';
+  const xdaOk = xdaResult.status === 'fulfilled';
 
-        let deferredPrompt;
-        const btnInstallApp = document.getElementById('btnInstallApp');
+  if (!otherOk && !xdaOk) {
+    throw new Error('Semua upstream gagal diambil');
+  }
 
-        window.addEventListener('beforeinstallprompt', (e) => {
-            e.preventDefault();
-            deferredPrompt = e;
-            btnInstallApp.classList.remove('hidden');
-            btnInstallApp.classList.add('flex');
-        });
+  let validOtherItems = [];
+  if (otherOk) {
+    const rawOther = otherResult.value;
+    const otherList = Array.isArray(rawOther)
+      ? rawOther
+      : Array.isArray(rawOther?.data)
+        ? rawOther.data
+        : [];
+    validOtherItems = otherList.filter(isValidNonXdaItem);
+  }
 
-        btnInstallApp.addEventListener('click', async () => {
-            if (!deferredPrompt) return;
-            deferredPrompt.prompt();
-            const { outcome } = await deferredPrompt.userChoice;
-            if (outcome === 'accepted') {
-                btnInstallApp.classList.add('hidden');
-                btnInstallApp.classList.remove('flex');
-            }
-            deferredPrompt = null;
-        });
+  let validXdaItems = [];
+  if (xdaOk) {
+    const rawXda = xdaResult.value;
+    const xdaList = Array.isArray(rawXda)
+      ? rawXda
+      : Array.isArray(rawXda?.data)
+        ? rawXda.data
+        : [];
+    validXdaItems = xdaList.map(normalizeXdaItem).filter(Boolean);
+  }
 
-        window.addEventListener('appinstalled', () => {
-            btnInstallApp.classList.add('hidden');
-            btnInstallApp.classList.remove('flex');
-        });
+  const items = [...validXdaItems, ...validOtherItems].sort((a, b) => {
+    const codeA = extractProductCode(a);
+    const codeB = extractProductCode(b);
+    const numA = parseInt(codeA.replace(/\D/g, ''), 10) || 0;
+    const numB = parseInt(codeB.replace(/\D/g, ''), 10) || 0;
+    if (numA === numB) return codeA.localeCompare(codeB);
+    return numA - numB;
+  });
 
-        // Data Mockup Preview Kuota
-        const mockDataPreview = {
-            "success":true,"code":"000","message":"Sukses",
-            "data":{
-                "subs_info":{
-                    "msisdn":"6287812345678",
-                    "operator":"XL",
-                    "exp_date":"06-03-2037",
-                    "grace_until":"31-12-2035" 
-                },
-                "package_info":{
-                    "error_message":null,
-                    "packages":[
-                        {
-                            "name":"SuperMini",
-                            "expiry":"31-12-2049",
-                            "quotas":[
-                                {"name":"Kuota Bersama","percent":80,"total":"15GB","remaining":"12GB"},
-                                {"name":"Kuota Pribadi","percent":50,"total":"2GB","remaining":"1GB"}
-                            ]
-                        }
-                    ]
-                }
-            }
+  return {
+    items,
+    partial: !otherOk || !xdaOk,
+    sources: {
+      xda: xdaOk ? 'ok' : 'error',
+      other: otherOk ? 'ok' : 'error',
+    },
+  };
+}
+
+export default async function handler(req, res) {
+  setCorsHeaders(res);
+
+  if (req.method === 'OPTIONS') {
+    return res.status(204).end();
+  }
+
+  if (req.method !== 'GET') {
+    return res.status(405).json({
+      status: false,
+      error: 'Method not allowed. Gunakan GET.',
+    });
+  }
+
+  try {
+    const idGrupParam = String(req.query.id_grup || '').trim().toUpperCase();
+    const kodeProdukParam = String(req.query.kode_produk || '').trim().toUpperCase();
+
+    const now = Date.now();
+    const isCacheValid =
+      Array.isArray(memoryCache.items) && now - memoryCache.timestamp < CACHE_TTL_MS;
+
+    let baseItems;
+    let cacheStatus = 'HIT';
+    let isPartial = false;
+    let sources = { xda: 'ok', other: 'ok' };
+    let updatedAt = memoryCache.timestamp;
+
+    if (isCacheValid) {
+      baseItems = memoryCache.items;
+    } else {
+      cacheStatus = 'MISS';
+      const result = await fetchUpstreamStrictItems();
+      baseItems = result.items;
+      isPartial = result.partial;
+      sources = result.sources;
+      updatedAt = now;
+
+      if (!isPartial) {
+        memoryCache = {
+          timestamp: now,
+          items: baseItems,
         };
+      }
+    }
 
-        // --- Data Cek Area ---
-        const dataArea = [
-            {"prov": "Banten", "kota": "Kota Tangerang Selatan, Kota Tangerang, Kab. Tangerang, Kab. Pandeglang, Kab. Lebak, Kab. Serang, Kota Serang, Kota Cilegon", "area": "2"},
-            {"prov": "DI Yogyakarta", "kota": "Kab. Kulon Progo, Kota Yogyakarta, Kab. Sleman, Kab. Bantul, Kab. Gunungkidul", "area": "1"},
-            {"prov": "DKI Jakarta", "kota": "Kota Jakarta Pusat, Kota Jakarta Selatan, Kota Jakarta Barat, Kota Jakarta Timur, Kota Jakarta Utara", "area": "2"},
-            {"prov": "DKI Jakarta", "kota": "Kab. Kepulauan Seribu", "area": "3"},
-            {"prov": "Jawa Barat", "kota": "Kab. Bandung, Kab. Kuningan, Kab. Purwakarta, Kota Bandung", "area": "1"},
-            {"prov": "Jawa Barat", "kota": "Kab. Bandung Barat, Kota Cimahi, Kab. Cirebon, Kota Cirebon, Kab. Indramayu, Kab. Subang", "area": "2"},
-            {"prov": "Jawa Barat", "kota": "Kab. Bogor, Kota Bogor, Kota Depok, Kota Bekasi, Kota Banjar, Kab. Ciamis, Kota Tasikmalaya, Kab. Majalengka, Kab. Sumedang, Kab. Bekasi, Kab. Tasikmalaya, Kab. Garut", "area": "3"},
-            {"prov": "Jawa Barat", "kota": "Kab. Cianjur, Kab. Pangandaran, Kab. Karawang, Kota Sukabumi, Kab. Sukabumi", "area": "4"},
-            {"prov": "Jawa Tengah", "kota": "Kab. Tegal, Kota Surakarta, Kota Tegal, Kab. Brebes, Kab. Kebumen, Kab. Pemalang, Kota Semarang", "area": "2"},
-            {"prov": "Jawa Tengah", "kota": "Kab. Boyolali, Kota Salatiga, Kab. Semarang, Kab. Cilacap, Kab. Grobogan, Kab. Kendal, Kab. Rembang", "area": "3"},
-            {"prov": "Jawa Tengah", "kota": "Kota Pekalongan, Kab. Pekalongan, Kab. Batang, Kab. Purbalingga, Kab. Kudus, Kab. Sukoharjo, Kab. Klaten, Kota Magelang, Kab. Banyumas, Kab. Magelang, Kab. Temanggung, Kab. Sragen, Kab. Banjarnegara, Kab. Karanganyar, Kab. Wonosobo, Kab. Jepara, Kab. Demak, Kab. Purworejo, Kab. Blora, Kab. Wonogiri, Kab. Pati", "area": "4"},
-            {"prov": "Jawa Timur", "kota": "Kota Probolinggo, Kab. Bangkalan, Kab. Sidoarjo, Kab. Banyuwangi, Kota Surabaya, Kab. Sampang, Kab. Pamekasan, Kab. Sumenep, Kab. Pacitan", "area": "2"},
-            {"prov": "Jawa Timur", "kota": "Kab. Lumajang, Kab. Probolinggo", "area": "3"},
-            {"prov": "Jawa Timur", "kota": "Kab. Jombang, Kota Blitar, Kab. Blitar, Kab. Kediri, Kab. Lamongan, Kab. Kediri, Kab. Ngawi, Kab. Mojokerto, Kota Mojokerto, Kab. Magetan, Kab. Gresik, Kab. Tulungagung, Kab. Nganjuk, Kab. Pasuruan, Kota Pasuruan, Kab. Bojonegoro, Kab. Madiun, Kab. Bondowoso, Kab. Tuban, Kota Madiun, Kab. Situbondo, Kab. Jember, Kota Malang, Kab. Malang, Kab. Ponorogo, Kota Batu, Kab. Trenggalek", "area": "4"},
-            {"prov": "Bengkulu", "kota": "Kab. Seluma", "area": "3"},
-            {"prov": "Bengkulu", "kota": "Kab. Bengkulu Selatan, Kab. Kaur, Kab. Lebong, Kab. Rejang Lebong, Kab. Bengkulu Tengah, Kota Bengkulu, Kab. Bengkulu Utara, Kab. Kepahiang, Kab. Muko Muko", "area": "4"},
-            {"prov": "Jambi", "kota": "Kab. Batanghari, Kota Jambi, Kab. Tanjung Jabung Barat, Kab. Muaro Jambi, Kab. Sarolangun", "area": "3"},
-            {"prov": "Jambi", "kota": "Kab. Tanjung Jabung Timur, Kab. Kerinci, Kab. Bungo, Kab. Tebo, Kab. Merangin, Kota Sungai Penuh", "area": "4"},
-            {"prov": "Kepulauan Bangka Belitung", "kota": "Kab. Bangka Selatan, Kota Pangkal Pinang, Kab. Belitung, Kab. Belitung Timur", "area": "2"},
-            {"prov": "Kepulauan Bangka Belitung", "kota": "Kab. Bangka, Kab. Bangka Tengah, Kab. Bangka Barat", "area": "3"},
-            {"prov": "Kepulauan Riau", "kota": "Kota Batam", "area": "2"},
-            {"prov": "Kepulauan Riau", "kota": "Kab. Karimun, Kab. Bintan, Kota Tanjung Pinang", "area": "3"},
-            {"prov": "Kepulauan Riau", "kota": "Kab. Lingga, Kab. Kepulauan Anambas, Kab. Natuna", "area": "4"},
-            {"prov": "Lampung", "kota": "Kab. Lampung Tengah, Kab. Pringsewu, Kota Metro, Kab. Pesawaran, Kab. Lampung Selatan, Kota Bandar Lampung", "area": "3"},
-            {"prov": "Lampung", "kota": "Kab. Lampung Barat, Kab. Lampung Timur, Kab. Tulang Bawang Barat, Kab. Way Kanan, Kab. Tulang Bawang, Kab. Tanggamus, Kab. Pesisir Barat, Kab. Lampung Utara, Kab. Mesuji", "area": "4"},
-            {"prov": "Nanggroe Aceh Darussalam", "kota": "Kab. Aceh Barat Daya, Kab. Aceh Besar, Kota Sabang, Kab. Gayo Lues", "area": "2"},
-            {"prov": "Nanggroe Aceh Darussalam", "kota": "Kab. Aceh Jaya, Kab. Aceh Selatan, Kab. Aceh Tenggara, Kab. Nagan Raya, Kota Banda Aceh", "area": "3"},
-            {"prov": "Nanggroe Aceh Darussalam", "kota": "Kab. Aceh Barat, Kab. Aceh Singkil, Kab. Aceh Tamiang, Kab. Aceh Tengah, Kota Subulussalam, Kab. Bener Meriah, Kab. Aceh Utara, Kota Lhokseumawe, Kab. Pidie, Kab. Aceh Timur, Kab. Simeulue, Kota Langsa, Kab. Bireuen, Kab. Pidie Jaya", "area": "4"},
-            {"prov": "Riau", "kota": "Kota Pekanbaru", "area": "2"},
-            {"prov": "Riau", "kota": "Kab. Kuantan Singingi, Kab. Pelalawan, Kab. Kampar, Kab. Siak, Kota Dumai, Kab. Rokan Hilir, Kab. Indragiri Hulu, Kab. Kepulauan Meranti, Kab. Bengkalis", "area": "3"},
-            {"prov": "Riau", "kota": "Kab. Rokan Hulu, Kab. Indragiri Hilir", "area": "4"},
-            {"prov": "Sumatera Barat", "kota": "Kab. Kepulauan Mentawai", "area": "2"},
-            {"prov": "Sumatera Barat", "kota": "Kota Payakumbuh, Kota Padang Panjang, Kab. Sijunjung, Kab. Padang Pariaman, Kota Padang, Kab. Solok Selatan", "area": "3"},
-            {"prov": "Sumatera Barat", "kota": "Kab. Pasaman Barat, Kab. Pasaman, Kab. Lima Puluh Kota, Kab. Tanah Datar, Kab. Dharmasraya, Kota Solok, Kab. Agam, Kab. Solok, Kota Bukittinggi, Kota Pariaman, Kota Sawahlunto, Kab. Pesisir Selatan", "area": "4"},
-            {"prov": "Sumatera Selatan", "kota": "Kab. Ogan Komering Ilir, Kab. Penukal Abab Lematang Ilir, Kab. Banyuasin, Kota Palembang, Kab. Ogan Ilir", "area": "3"},
-            {"prov": "Sumatera Selatan", "kota": "Kab. Ogan Komering Ulu Timur, Kab. Ogan Komering Ulu Selatan, Kab. Ogan Komering Ulu, Kab. Musi Rawas, Kab. Musi Rawas Utara, Kab. Empat Lawang, Kota Pagar Alam, Kota Lubuk Linggau, Kab. Musi Banyuasin, Kab. Muara Enim, Kab. Lahat, Kota Prabumulih", "area": "4"},
-            {"prov": "Sumatera Utara", "kota": "Kab. Karo, Kota Medan, Kab. Dairi", "area": "2"},
-            {"prov": "Sumatera Utara", "kota": "Kota Binjai, Kota Tebing Tinggi, Kab. Serdang Bedagai, Kab. Langkat, Kab. Deli Serdang, Kab. Batu Bara, Kota Tanjung Balai, Kab. Asahan, Kota Gunungsitoli, Kab. Nias Barat, Kab. Nias Selatan, Kab. Nias Utara", "area": "3"},
-            {"prov": "Sumatera Utara", "kota": "Kab. Pakpak Bharat, Kab. Mandailing Natal, Kab. Padang Lawas, Kab. Labuhanbatu Utara, Kota Padangsidimpuan, Kab. Tapanuli Selatan, Kab. Labuhanbatu Selatan, Kab. Labuhanbatu, Kab. Tapanuli Utara, Kab. Padang Lawas Utara, Kab. Humbang Hasundutan, Kab. Simalungun, Kab. Toba Samosir, Kota Pematangsiantar, Kab. Tapanuli Tengah, Kab. Samosir, Kota Sibolga, Kab. Nias", "area": "4"},
-            {"prov": "Kalimantan Barat", "kota": "Kab. Sekadau, Kab. Kapuas Hulu, Kab. Sintang, Kab. Bengkayang, Kab. Melawi, Kab. Sambas, Kab. Sanggau, Kab. Kubu Raya, Kota Pontianak, Kab. Kayong Utara, Kab. Landak, Kab. Mempawah, Kota Singkawang, Kab. Ketapang", "area": "4"},
-            {"prov": "Kalimantan Selatan", "kota": "Kab. Hulu Sungai Tengah, Kab. Tapin, Kab. Hulu Sungai Utara, Kab. Tabalong, Kota Banjarmasin, Kab. Banjar, Kab. Tanah Bumbu, Kota Banjarbaru, Kab. Hulu Sungai Selatan", "area": "2"},
-            {"prov": "Kalimantan Selatan", "kota": "Kab. Balangan, Kab. Barito Kuala, Kab. Tanah Laut, Kab. Kotabaru", "area": "3"},
-            {"prov": "Kalimantan Tengah", "kota": "Kab. Kapuas, Kab. Pulang Pisau, Kota Palangkaraya", "area": "3"},
-            {"prov": "Kalimantan Tengah", "kota": "Kab. Seruyan, Kab. Kotawaringin Barat, Kab. Katingan, Kab. Kotawaringin Timur, Kab. Sukamara, Kab. Lamandau, Kab. Murung Raya, Kab. Barito Timur, Kab. Barito Utara, Kab. Barito Selatan, Kab. Gunung Mas", "area": "4"},
-            {"prov": "Kalimantan Timur", "kota": "Kab. Penajam Paser Utara, Kota Balikpapan, Kab. Paser, Kab. Kutai Kartanegara, Kota Samarinda, Kota Bontang, Kab. Berau, Kab. Kutai Timur, Kab. Kutai Barat, Kab. Mahakam Ulu", "area": "4"},
-            {"prov": "Kalimantan Utara", "kota": "Kab. Tana Tidung, Kab. Malinau, Kab. Bulungan, Kota Tarakan, Kab. Nunukan", "area": "4"},
-            {"prov": "Gorontalo", "kota": "Kab. Pahuwato, Kab. Boalemo, Kab. Gorontalo, Kota Gorontalo, Kab. Gorontalo Utara, Kab. Bone Bolango", "area": "4"},
-            {"prov": "Sulawesi Barat", "kota": "Kab. Mamuju Tengah", "area": "2"},
-            {"prov": "Sulawesi Barat", "kota": "Kab. Majene, Kab. Polewali Mandar, Kab. Mamuju Utara", "area": "3"},
-            {"prov": "Sulawesi Barat", "kota": "Kab. Mamuju, Kab. Mamasa", "area": "4"},
-            {"prov": "Sulawesi Selatan", "kota": "Kab. Barru, Kota Pare Pare, Kab. Pinrang", "area": "2"},
-            {"prov": "Sulawesi Selatan", "kota": "Kab. Sinjai, Kab. Enrekang, Kab. Sidenreng Rappang, Kab. Luwu Timur, Kab. Soppeng, Kab. Tana Toraja", "area": "3"},
-            {"prov": "Sulawesi Selatan", "kota": "Kab. Kepulauan Selayar, Kab. Takalar, Kab. Jeneponto, Kab. Bulukumba, Kab. Pangkajene Kepulauan, Kota Makassar, Kab. Gowa, Kab. Maros, Kab. Bone, Kab. Wajo, Kab. Luwu, Kab. Luwu Utara, Kota Palopo, Kab. Toraja Utara", "area": "4"},
-            {"prov": "Sulawesi Tengah", "kota": "Kab. Banggai Kepulauan, Kab. Banggai Laut, Kota Palu, Kab. Toli Toli, Kab. Tojo Una Una, Kab. Morowali, Kab. Morowali Utara", "area": "3"},
-            {"prov": "Sulawesi Tengah", "kota": "Kab. Banggai, Kab. Parigi Moutong, Kab. Donggala, Kab. Sigi, Kab. Poso, Kab. Buol", "area": "4"},
-            {"prov": "Sulawesi Tenggara", "kota": "Kab. Konawe Kepulauan, Kab. Konawe Utara, Kab. Buton Utara, Kab. Wakatobi", "area": "2"},
-            {"prov": "Sulawesi Tenggara", "kota": "Kota Bau Bau, Kab. Muna, Kab. Buton Selatan, Kab. Buton Tengah, Kab. Muna Barat", "area": "3"},
-            {"prov": "Sulawesi Tenggara", "kota": "Kab. Kolaka, Kab. Kolaka Utara, Kab. Konawe, Kab. Konawe Selatan, Kota Kendari, Kab. Kolaka Timur, Kab. Buton, Kab. Bombana", "area": "4"},
-            {"prov": "Sulawesi Utara", "kota": "Kab. Bolaang Mongondow, Kab. Bolaang Mongondow Selatan, Kota Kotamobagu, Kab. Minahasa Selatan, Kab. Bolaang Mongondow Timur, Kab. Minahasa Tenggara, Kab. Bolaang Mongondow Utara, Kota Tomohon, Kab. Minahasa, Kota Manado, Kab. Minahasa Utara, Kota Bitung, Kab. Kepulauan Sangihe, Kab. Kepulauan Talaud, Kab. Siau Tagulandang Biaro", "area": "4"},
-            {"prov": "Bali", "kota": "Kab. Jembrana, Kab. Buleleng", "area": "1"},
-            {"prov": "Bali", "kota": "Kab. Badung, Kab. Karangasem, Kab. Tabanan, Kab. Bangli, Kab. Gianyar, Kab. Klungkung, Kota Denpasar", "area": "2"},
-            {"prov": "Nusa Tenggara Barat", "kota": "Kab. Lombok Barat, Kab. Lombok Timur, Kota Mataram, Kab. Lombok Tengah, Kab. Lombok Utara, Kab. Sumbawa Barat, Kab. Sumbawa, Kota Bima, Kab. Dompu", "area": "2"},
-            {"prov": "Nusa Tenggara Barat", "kota": "Kab. Bima", "area": "4"},
-            {"prov": "Nusa Tenggara Timur", "kota": "Kab. Alor, Kota Kupang, Kab. Kupang, Kab. Malaka, Kab. Manggarai Barat, Kab. Timor Tengah Selatan, Kab. Belu, Kab. Sikka, Kab. Timor Tengah Utara, Kab. Lembata, Kab. Manggarai Timur, Kab. Ende, Kab. Sumba Barat Daya, Kab. Rote Ndao, Kab. Nagekeo, Kab. Flores Timur, Kab. Ngada, Kab. Sumba Tengah, Kab. Manggarai, Kab. Sumba Barat, Kab. Sumba Timur, Kab. Sabu Raijua", "area": "4"},
-            {"prov": "Maluku", "kota": "Kab. Maluku Tenggara Barat, Kab. Kepulauan Aru, Kota Tual, Kab. Seram Bagian Barat, Kab. Maluku Tengah, Kab. Seram Bagian Timur, Kota Ambon, Kab. Maluku Tenggara, Kab. Maluku Barat Daya, Kab. Buru Selatan, Kab. Buru", "area": "1"},
-            {"prov": "Maluku Utara", "kota": "Kab. Halmahera Barat, Kab. Halmahera Utara, Kab. Kepulauan Sula, Kab. Halmahera Timur, Kab. Pulau Taliabu, Kab. Halmahera Selatan, Kota Tidore Kepulauan, Kota Ternate, Kab. Halmahera Tengah, Kab. Pulau Morotai", "area": "1"},
-            {"prov": "Papua", "kota": "Kab. Asmat, Kab. Jayapura, Kab. Mimika, Kab. Keerom, Kab. Biak Numfor, Kota Jayapura, Kab. Kepulauan Yapen, Kab. Boven Digoel, Kab. Merauke, Kab. Deiyai, Kab. Dogiyai, Kab. Intan Jaya, Kab. Jayawijaya, Kab. Lanny Jaya, Kab. Mamberamo Raya, Kab. Mamberamo Tengah, Kab. Mappi, Kab. Nabire, Kab. Nduga, Kab. Paniai, Kab. Pegunungan Bintang, Kab. Puncak, Kab. Puncak Jaya, Kab. Sarmi, Kab. Supiori, Kab. Tolikara, Kab. Waropen, Kab. Yahukimo, Kab. Yalimo", "area": "1"},
-            {"prov": "Papua Barat", "kota": "Kab. Teluk Bintuni, Kab. Sorong Selatan, Kab. Sorong, Kab. Teluk Wondama, Kota Sorong, Kab. Manokwari, Kab. Fak Fak, Kab. Kaimana, Kab. Manokwari Selatan, Kab. Maybrat, Kab. Pegunungan Arfak, Kab. Raja Ampat, Kab. Tambrauw", "area": "1"}
-        ];
+    let filtered = baseItems;
 
-        // --- Logika Multi-Tab System ---
-        const tabs = [
-            { btn: document.getElementById('tabBtnStok'), content: document.getElementById('tabContentStok') },
-            { btn: document.getElementById('tabBtnKuota'), content: document.getElementById('tabContentKuota') },
-            { btn: document.getElementById('tabBtnArea'), content: document.getElementById('tabContentArea') }
-        ];
+    if (idGrupParam) {
+      filtered = filtered.filter((item) => extractProductCode(item).startsWith(idGrupParam));
+    }
 
-        function switchTab(activeBtnId) {
-            tabs.forEach(tab => {
-                if (tab.btn.id === activeBtnId) {
-                    tab.btn.classList.add('text-brand-main', 'border-brand-main', 'bg-white', 'font-bold');
-                    tab.btn.classList.remove('text-gray-400', 'border-transparent', 'font-semibold');
-                    tab.content.classList.remove('hidden');
-                    tab.content.classList.add('flex');
-                } else {
-                    tab.btn.classList.remove('text-brand-main', 'border-brand-main', 'bg-white', 'font-bold');
-                    tab.btn.classList.add('text-gray-400', 'border-transparent', 'font-semibold');
-                    tab.content.classList.add('hidden');
-                    tab.content.classList.remove('flex');
-                }
-            });
-        }
+    if (kodeProdukParam) {
+      filtered = filtered.filter((item) => {
+        const code = extractProductCode(item);
+        return code === kodeProdukParam || code.includes(kodeProdukParam);
+      });
+    }
 
-        tabs.forEach(tab => {
-            tab.btn.addEventListener('click', () => switchTab(tab.btn.id));
-        });
+    res.setHeader(
+      'Cache-Control',
+      isPartial ? 'no-store' : 'public, s-maxage=30, stale-while-revalidate=60'
+    );
+    res.setHeader('X-Cache', isPartial ? 'BYPASS' : cacheStatus);
 
-        // --- LOGIKA CEK AREA ---
-        function renderListArea(data, keyword = '') {
-            const container = document.getElementById('areaListContainer');
-            
-            if (data.length === 0) {
-                container.innerHTML = `<div class="text-center text-gray-500 text-xs py-8 italic font-medium">Area tidak ditemukan. Silakan coba kata kunci lain.</div>`;
-                return;
-            }
-
-            const escapeRegExp = (string) => string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-            const highlight = (text, kw) => {
-                if (!kw || kw.trim() === '') return text;
-                const safeKw = escapeRegExp(kw);
-                const regex = new RegExp(`(${safeKw})`, 'gi');
-                return text.replace(regex, `<span class="bg-yellow-200 text-yellow-900 font-bold px-0.5 rounded">$1</span>`);
-            };
-            
-            container.innerHTML = data.map((item, index) => `
-                <div class="p-3 ${index % 2 === 0 ? 'bg-white' : 'bg-gray-50/40'}">
-                    <div class="flex justify-between items-center gap-2 mb-1">
-                        <span class="text-gray-800 text-xs font-bold flex items-center gap-1.5">
-                            <i class="fa-solid fa-map-location-dot text-brand-main"></i>${highlight(item.prov, keyword)}
-                        </span>
-                        <span class="shrink-0 bg-brand-light/50 text-brand-dark border border-brand-light px-2 py-0.5 rounded-md text-[10px] font-bold">
-                            Area ${highlight(item.area, keyword)}
-                        </span>
-                    </div>
-                    <p class="text-gray-600 text-[11px] leading-snug">
-                        ${highlight(item.kota, keyword)}
-                    </p>
-                </div>
-            `).join('');
-        }
-
-        renderListArea(dataArea);
-
-        document.getElementById('inputSearchArea').addEventListener('input', (e) => {
-            const keyword = e.target.value;
-            const keywordLower = keyword.toLowerCase();
-            
-            const filteredData = dataArea.filter(item => 
-                item.prov.toLowerCase().includes(keywordLower) || 
-                item.kota.toLowerCase().includes(keywordLower) || 
-                item.area.toLowerCase().includes(keywordLower)
-            );
-            renderListArea(filteredData, keyword);
-        });
-
-        // --- Logika Cek Kuota ---
-        document.getElementById('cekForm').addEventListener('submit', async function(e) {
-            e.preventDefault();
-            const nomor = document.getElementById('inputNomor').value;
-            const loading = document.getElementById('loading');
-            const errorMsg = document.getElementById('errorMsg');
-            const resultArea = document.getElementById('resultArea');
-            const btnSubmit = document.getElementById('btnSubmit');
-            const btnIcon = btnSubmit.querySelector('i');
-
-            errorMsg.classList.add('hidden');
-            resultArea.classList.add('hidden');
-            resultArea.classList.remove('flex');
-            loading.classList.remove('hidden');
-            loading.classList.add('flex');
-            btnSubmit.disabled = true;
-            btnSubmit.classList.add('opacity-70');
-            btnIcon.className = 'fa-solid fa-spinner fa-spin ml-1.5 text-xs';
-
-            try {
-                let responseData;
-                const isVercel = window.location.hostname.includes('vercel.app') || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-                
-                if (isVercel) {
-                    const response = await fetch(`/api/checker?number=${nomor}`);
-                    if (!response.ok) throw new Error("Gagal");
-                    responseData = await response.json();
-                } else {
-                    await new Promise(r => setTimeout(r, 800));
-                    responseData = mockDataPreview; 
-                    responseData.data.subs_info.msisdn = nomor;
-                }
-
-                if (responseData.data && responseData.data.subs_info) {
-                    const info = responseData.data.subs_info;
-                    const packagesArray = responseData.data.package_info.packages;
-
-                    document.getElementById('resNomor').textContent = info.msisdn || '-';
-                    document.getElementById('resOperator').textContent = info.operator || '-';
-                    document.getElementById('resExp').textContent = info.exp_date || '-';
-                    document.getElementById('resGrace').textContent = info.grace_until || '-';
-
-                    const packagesContainer = document.getElementById('packagesContainer');
-                    packagesContainer.innerHTML = ''; 
-
-                    if (packagesArray && packagesArray.length > 0) {
-                        packagesArray.forEach(paket => {
-                            let packageHTML = `
-                                <div class="bg-gray-50 p-3 rounded-xl border border-gray-100 w-full">
-                                    <div class="flex justify-between items-center mb-2.5 pb-2 border-b border-gray-200">
-                                        <h3 class="text-xs font-bold text-gray-800 flex items-center gap-1.5 truncate">
-                                            <i class="fa-solid fa-tag text-brand-main"></i> ${paket.name}
-                                        </h3>
-                                        <span class="text-[10px] text-gray-500 bg-white border border-gray-200 px-1.5 py-0.5 rounded font-medium">Exp: ${paket.expiry}</span>
-                                    </div>
-                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 w-full">
-                            `;
-                            
-                            if (paket.quotas && paket.quotas.length > 0) {
-                                paket.quotas.forEach(kuota => {
-                                    const percent = kuota.percent || 100;
-                                    let barColor = percent <= 20 ? 'bg-red-500' : (percent <= 50 ? 'bg-yellow-400' : 'bg-brand-main');
-                                    packageHTML += `
-                                        <div class="bg-white border border-gray-200 rounded-lg p-2.5 w-full">
-                                            <div class="flex justify-between items-center mb-1.5">
-                                                <h4 class="text-[11px] text-gray-600 font-semibold truncate">${kuota.name}</h4>
-                                                <span class="text-[10px] text-gray-400 font-medium">Total: ${kuota.total}</span>
-                                            </div>
-                                            <div class="flex items-center gap-2">
-                                                <span class="text-xs font-black text-gray-800 shrink-0">${kuota.remaining}</span>
-                                                <div class="w-full bg-gray-100 rounded-full h-1.5">
-                                                    <div class="${barColor} h-1.5 rounded-full transition-all duration-1000" style="width: ${percent}%"></div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    `;
-                                });
-                            }
-                            packageHTML += `</div></div>`;
-                            packagesContainer.insertAdjacentHTML('beforeend', packageHTML);
-                        });
-                    } else {
-                        packagesContainer.innerHTML = `<div class="text-xs text-gray-500 italic p-3 text-center w-full">Tidak ada paket aktif terdeteksi.</div>`;
-                    }
-                    
-                    resultArea.classList.remove('hidden');
-                    resultArea.classList.add('flex');
-                } else { throw new Error("Invalid"); }
-            } catch (error) {
-                document.getElementById('errorText').textContent = "Nomor yang diinput salah atau sistem sedang dalam gangguan.";
-                errorMsg.classList.remove('hidden');
-                errorMsg.classList.add('flex');
-            } finally {
-                loading.classList.add('hidden');
-                loading.classList.remove('flex');
-                btnSubmit.disabled = false;
-                btnSubmit.classList.remove('opacity-70');
-                btnIcon.className = 'fa-solid fa-arrow-right ml-1.5 text-xs';
-            }
-        });
-
-        // --- Helper Parser Deskripsi Area (Menyamakan format XDA-KDA dengan KUB-ART) ---
-        function parseAreaItems(rawDesc) {
-            if (!rawDesc) return [];
-            let items = [];
-
-            // 1. Jika format JSON (seperti KUB, XAD, V, XAX, ART)
-            try {
-                const parsed = typeof rawDesc === 'string' ? JSON.parse(rawDesc) : rawDesc;
-                if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-                    for (let key in parsed) {
-                        let areaLabel = key.replace(/([a-zA-Z]+)\s*(\d+)/i, '$1 $2').trim();
-                        let quotaVal = String(parsed[key]).replace(/\s*-\s*/g, '-').replace(/\s+gb/gi, 'GB').trim();
-                        let displayQuota = quotaVal.toLowerCase().includes('gb') ? quotaVal : `${quotaVal}GB`;
-                        items.push({ area: areaLabel, quota: displayQuota });
-                    }
-                    return items;
-                }
-            } catch (e) {
-                // Lanjut ke parsing teks biasa untuk data API (XDA, XLA, ARF, XM, KDA)
-            }
-
-            // 2. Pecah teks biasa berdasarkan baris baru, koma sebelum "Area", pemisah "|", atau kata "Area X"
-            let normalizedText = String(rawDesc)
-                .replace(/<br\s*\/?>/gi, '\n')
-                .replace(/,\s*(?=Area\s*\d)/gi, '\n')
-                .replace(/\s*\|\s*/g, '\n')
-                .replace(/([^\n])\s+(Area\s*\d)/gi, '$1\n$2');
-
-            const lines = normalizedText.split(/\n+/).map(l => l.trim()).filter(Boolean);
-
-            lines.forEach(line => {
-                // Cocokkan pola: "Area 1: 13-15GB", "Area 1 = 13 GB", "Area1 13-15GB", "Area 1 (13GB)"
-                const match = line.match(/^(Area\s*\d+)\s*[:=\-\(]?\s*(.+?)\)?$/i);
-                if (match) {
-                    let areaLabel = match[1].replace(/([a-zA-Z]+)\s*(\d+)/i, '$1 $2').trim();
-                    areaLabel = areaLabel.charAt(0).toUpperCase() + areaLabel.slice(1).toLowerCase();
-                    let quotaVal = match[2].replace(/\s*-\s*/g, '-').replace(/\s+gb/gi, 'GB').trim();
-                    let displayQuota = /gb|mb|tb/i.test(quotaVal) ? quotaVal : `${quotaVal}GB`;
-                    items.push({ area: areaLabel, quota: displayQuota });
-                } else {
-                    items.push({ area: '', quota: line });
-                }
-            });
-
-            return items;
-        }
-
-        // --- Logika Stok Akrab & Filter ---
-        let globalStockItems = []; 
-        let currentActiveGroup = 'XDA';
-        let isRefreshingStok = false;
-
-        function setActiveFilterButton(groupName) {
-            currentActiveGroup = groupName;
-            document.querySelectorAll('.filter-btn').forEach(b => {
-                b.classList.remove('bg-brand-main', 'text-white', 'shadow-sm', 'shadow-brand-main/30', 'border-brand-main');
-                b.classList.add('bg-gray-100', 'text-gray-500', 'border', 'border-gray-200');
-            });
-            const activeBtn = document.querySelector(`.filter-btn[data-group="${groupName}"]`);
-            if (activeBtn) {
-                activeBtn.classList.add('bg-brand-main', 'text-white', 'shadow-sm', 'shadow-brand-main/30', 'border-brand-main');
-                activeBtn.classList.remove('bg-gray-100', 'text-gray-500', 'border-gray-200');
-            }
-        }
-
-        async function loadStokData(silentOverlay = false) {
-            if (isRefreshingStok) return;
-            isRefreshingStok = true;
-
-            const loadingStok = document.getElementById('loadingStok');
-            const btnCekStok = document.getElementById('btnCekStok');
-            const btnIcon = btnCekStok.querySelector('i');
-
-            if (!silentOverlay) {
-                loadingStok.classList.remove('hidden');
-                loadingStok.classList.add('flex');
-            }
-            btnIcon.classList.add('fa-spin');
-
-            try {
-                let responseData;
-                const isVercel = window.location.hostname.includes('vercel.app');
-                
-                if (isVercel) {
-                    const response = await fetch('/api/stok-akrab');
-                    if (!response.ok) throw new Error("Gagal mengambil data dari API Vercel");
-                    responseData = await response.json();
-                } else {
-                    const response = await fetch('https://apistokakrab.my.id/api.php', {
-                        headers: { 'Accept': 'application/json' }
-                    });
-                    if (!response.ok) throw new Error("Gagal mengambil data dari Server API");
-                    responseData = await response.json();
-                }
-
-                let dataToParse = responseData.data || responseData;
-                globalStockItems = [];
-
-                const kamusPaket = {
-                    'XLA14': 'SuperMini', 'XLA20': 'SuperMini V2', 'XLA32': 'Mini', 
-                    'XLA39': 'Big', 'XLA48': 'Big V2', 'XLA55': 'Jumbo V2', 
-                    'XLA64': 'Jumbo V3', 'XLA65': 'JUMBO', 'XLA77': 'Megabig V2', 'XLA89': 'MegaBig'
-                };
-
-                // 1. DATA DARI API (XDA, XLA, ARF, XM, KDA)
-                if (Array.isArray(dataToParse)) {
-                    dataToParse.forEach(item => {
-                        let innerData = (item.data && typeof item.data === 'object') ? item.data : item;
-                        
-                        let valCode = innerData.id_grup || innerData.sku || innerData.kode || innerData.code || innerData.id || '-';
-                        let valCodeUpper = valCode.toUpperCase();
-
-                        if (/[0-9][MA]$/i.test(valCodeUpper) || valCodeUpper === 'ARF55') {
-                            return; 
-                        }
-
-                        let valStock = innerData.stok !== undefined ? innerData.stok : (innerData.stock !== undefined ? innerData.stock : (innerData.qty || 0));
-                        let valName = innerData['Nama kuota'] || innerData.Nama_kuota || innerData.nama || innerData.name || '';
-                        let valDesc = innerData.deskripsi || null;
-                        
-                        if (valStock == 0 && !valDesc && (!valName || valName.trim() === '')) return;
-
-                        if (valCodeUpper.startsWith('XM') || valCodeUpper.startsWith('KDA') || valCodeUpper.startsWith('ARF')) {
-                            valName = valCodeUpper;
-                        } else {
-                            if (!valName || valName === valStock || valName === valCode) {
-                                valName = kamusPaket[valCodeUpper] || valCode;
-                            }
-                        }
-                        
-                        let numStock = typeof valStock === 'string' ? (parseInt(valStock.replace(/\D/g, '')) || 0) : parseInt(valStock || 0);
-                        
-                        globalStockItems.push({ 
-                            code: valCodeUpper, name: valName, stock: valStock, numStock: numStock,
-                            rawDesc: valDesc, isChatAdmin: false
-                        });
-                    });
-                }
-
-                // 2. DATA TAMBAHAN (Status Chat Admin: KUB, XAD, V, XAX, ART)
-                const extraItems = {
-                    'KUB0': {'Area 1': '25GB', 'Area 2': '30GB', 'Area 3': '43GB', 'Area 4': '83GB'},
-                    'KUB20': {'Area 1': '45GB', 'Area 2': '50GB', 'Area 3': '63GB', 'Area 4': '103GB'},
-                    'KUB40': {'Area 1': '65-67GB', 'Area 2': '70-72GB', 'Area 3': '83-85GB', 'Area 4': '123-125GB'},
-                    'KUB60': {'Area 1': '85GB', 'Area 2': '90GB', 'Area 3': '103GB', 'Area 4': '143GB'},
-                    'KUB80': {'Area 1': '105GB', 'Area 2': '110GB', 'Area 3': '123GB', 'Area 4': '163GB'},
-                    'XAD13': {'Area 1': '13GB', 'Area 2': '15GB', 'Area 3': '20GB', 'Area 4': '30GB'},
-                    'XAD28': {'Area 1': '28GB', 'Area 2': '30GB', 'Area 3': '35GB', 'Area 4': '45GB'},
-                    'XAD31': {'Area 1': '31GB', 'Area 2': '33GB', 'Area 3': '38GB', 'Area 4': '48GB'},
-                    'XAD38': {'Area 1': '38GB', 'Area 2': '40GB', 'Area 3': '45GB', 'Area 4': '55GB'},
-                    'XAD50': {'Area 1': '50GB', 'Area 2': '52GB', 'Area 3': '57GB', 'Area 4': '67GB'},
-                    'XAD58': {'Area 1': '53GB', 'Area 2': '60GB', 'Area 3': '65GB', 'Area 4': '75GB'},
-                    'XAD63': {'Area 1': '63GB', 'Area 2': '65GB', 'Area 3': '70GB', 'Area 4': '80GB'},
-                    'XAD69': {'Area 1': '69GB', 'Area 2': '71GB', 'Area 3': '76GB', 'Area 4': '86GB'},
-                    'XAD88': {'Area 1': '88GB', 'Area 2': '90GB', 'Area 3': '95GB', 'Area 4': '105GB'},
-                    'V1': {'Area 1': '13-15GB', 'Area 2': '15-17GB', 'Area 3': '20-22GB', 'Area 4': '30-32GB'},
-                    'V2': {'Area 1': '31-33GB', 'Area 2': '33-35GB', 'Area 3': '38-40GB', 'Area 4': '48-50GB'},
-                    'V3': {'Area 1': '38-40GB', 'Area 2': '40-42GB', 'Area 3': '45-47GB', 'Area 4': '55-57GB'},
-                    'V4': {'Area 1': '50-52GB', 'Area 2': '52-54GB', 'Area 3': '57-59GB', 'Area 4': '67-69GB'},
-                    'V5': {'Area 1': '88-90GB', 'Area 2': '90-92GB', 'Area 3': '95-97GB', 'Area 4': '105-107GB'},
-                    'XAX14': {'Area 1': '13-15GB', 'Area 2': '15-17GB', 'Area 3': '20-22GB', 'Area 4': '30-32GB'},
-                    'XAX32': {'Area 1': '31-33GB', 'Area 2': '33-35GB', 'Area 3': '38-40GB', 'Area 4': '48-50GB'},
-                    'XAX39': {'Area 1': '38-40GB', 'Area 2': '40-45GB', 'Area 3': '45-47GB', 'Area 4': '55-57GB'},
-                    'XAX50': {'Area 1': '50.5-52.5GB', 'Area 2': '52.5-54.5GB', 'Area 3': '57.5-59.5GB', 'Area 4': '67.5-69.5GB'},
-                    'XAX65': {'Area 1': '63-65GB', 'Area 2': '65-67GB', 'Area 3': '70-72GB', 'Area 4': '80-82GB'},
-                    'XAX70': {'Area 1': '70-72GB', 'Area 2': '72-74GB', 'Area 3': '77-79GB', 'Area 4': '87-89GB'},
-                    'XAX89': {'Area 1': '88-90GB', 'Area 2': '90-92GB', 'Area 3': '92-95GB', 'Area 4': '105-107GB'},
-                    'XAX123': {'Area 1': '65GB', 'Area 2': '70GB', 'Area 3': '83GB', 'Area 4': '123GB'},
-                    'ART13': {'Area 1': '13-15GB', 'Area 2': '15-17GB', 'Area 3': '20-22GB', 'Area 4': '30-32GB'},
-                    'ART38': {'Area 1': '38-40GB', 'Area 2': '40-42GB', 'Area 3': '45-47GB', 'Area 4': '55-57GB'},
-                    'ART88': {'Area 1': '88-90GB', 'Area 2': '90-92GB', 'Area 3': '95-97GB', 'Area 4': '105-107GB'}
-                };
-
-                for (const [kCode, vDesc] of Object.entries(extraItems)) {
-                    globalStockItems.push({
-                        code: kCode, name: kCode, stock: 'Chat Admin', numStock: 999, 
-                        rawDesc: JSON.stringify(vDesc), isChatAdmin: true
-                    });
-                }
-
-                // 3. SORTING DARI TERKECIL KE TERBESAR
-                globalStockItems.sort((a, b) => {
-                    let numA = parseInt(a.code.replace(/\D/g, '')) || 0;
-                    let numB = parseInt(b.code.replace(/\D/g, '')) || 0;
-                    if (numA === numB) return a.code.localeCompare(b.code);
-                    return numA - numB;
-                });
-
-                setActiveFilterButton(currentActiveGroup);
-                renderStockUI(currentActiveGroup);
-
-            } catch (error) {
-                console.error("Error Detail:", error);
-                document.getElementById('stokContainer').innerHTML = `<div class="text-center text-red-500 text-xs py-6 w-full font-bold bg-red-50 rounded-xl border border-red-100">Gagal memuat data stok. Silakan coba lagi.</div>`;
-            } finally {
-                loadingStok.classList.add('hidden');
-                loadingStok.classList.remove('flex');
-                btnIcon.classList.remove('fa-spin');
-                isRefreshingStok = false;
-            }
-        }
-
-        function renderStockUI(activeGroupPrefix) {
-            const stokContainer = document.getElementById('stokContainer');
-            stokContainer.innerHTML = ''; 
-
-            const groupItems = globalStockItems.filter(item => item.code.startsWith(activeGroupPrefix));
-            
-            if (groupItems.length > 0) {
-                let groupHTML = `<div class="grid grid-cols-3 gap-1.5 sm:gap-2.5 content-start w-full">`;
-
-                groupItems.forEach(item => {
-                    const isAvailable = item.isChatAdmin || item.numStock > 0 || String(item.stock).toLowerCase().includes('tersedia');
-                    const isHabis = !isAvailable && !item.isChatAdmin;
-
-                    let theme = {};
-                    let badgeText = '';
-
-                    if (isHabis) {
-                        theme.cardBg = 'bg-[#fff0f0]';
-                        theme.cardBorder = 'border-[#fecaca]';
-                        theme.badgeClass = 'text-red-600 border-red-300 bg-white';
-                        badgeText = 'HABIS';
-                        theme.itemBg = 'bg-white';
-                        theme.itemBorder = 'border-red-100';
-                        theme.areaText = 'text-red-900';
-                        theme.quotaText = 'text-red-700';
-                    } else if (item.isChatAdmin) {
-                        theme.cardBg = 'bg-[#eff6ff]';
-                        theme.cardBorder = 'border-[#bfdbfe]';
-                        theme.badgeClass = 'text-blue-600 border-blue-300 bg-white';
-                        badgeText = 'CHAT ADMIN';
-                        theme.itemBg = 'bg-white';
-                        theme.itemBorder = 'border-blue-100';
-                        theme.areaText = 'text-blue-900';
-                        theme.quotaText = 'text-blue-700';
-                    } else {
-                        theme.cardBg = 'bg-[#ecfdf5]';
-                        theme.cardBorder = 'border-[#a7f3d0]';
-                        theme.badgeClass = 'text-[#059669] border-[#6ee7b7] bg-white';
-                        badgeText = typeof item.stock === 'number' ? `${item.numStock} PCS` : 'READY';
-                        theme.itemBg = 'bg-white';
-                        theme.itemBorder = 'border-emerald-100';
-                        theme.areaText = 'text-emerald-900';
-                        theme.quotaText = 'text-emerald-700';
-                    }
-
-                    // Render setiap Area (Area 1 - 4) ke dalam kotak persegi panjang terpisah untuk SEMUA grup (XDA-ART)
-                    const areaItems = parseAreaItems(item.rawDesc);
-                    let areaHTML = '';
-
-                    if (areaItems.length > 0) {
-                        areaHTML += `<div class="flex flex-col gap-[3px] w-full">`;
-                        areaItems.forEach(entry => {
-                            if (entry.area) {
-                                areaHTML += `
-                                    <div class="${theme.itemBg} ${theme.itemBorder} border rounded-md px-1.5 py-[2.5px] sm:py-1 flex justify-between items-center gap-0.5">
-                                        <span class="text-[8px] sm:text-[10.5px] font-bold ${theme.areaText} whitespace-nowrap leading-none">${entry.area}</span>
-                                        <span class="text-[8px] sm:text-[10.5px] font-black ${theme.quotaText} whitespace-nowrap leading-none tracking-tight">${entry.quota}</span>
-                                    </div>`;
-                            } else {
-                                areaHTML += `
-                                    <div class="${theme.itemBg} ${theme.itemBorder} border rounded-md px-1.5 py-[2.5px] sm:py-1 text-[8px] sm:text-[10px] font-bold ${theme.quotaText} leading-tight w-full">
-                                        ${entry.quota}
-                                    </div>`;
-                            }
-                        });
-                        areaHTML += `</div>`;
-                    } else {
-                        areaHTML = `<div class="text-[8.5px] text-gray-400 italic py-2 text-center">Detail area tidak tersedia</div>`;
-                    }
-
-                    groupHTML += `
-                        <div class="${theme.cardBg} ${theme.cardBorder} p-1.5 sm:p-2.5 rounded-xl border flex flex-col w-full relative shadow-sm">
-                            <div class="flex justify-between items-center gap-1 w-full mb-1 sm:mb-1.5">
-                                <h3 class="font-black text-[#1e293b] text-[10px] sm:text-[13px] leading-tight tracking-tight truncate">${item.name}</h3>
-                                <div class="${theme.badgeClass} border px-1 py-[2px] rounded text-[6.5px] sm:text-[8.5px] font-bold uppercase tracking-tight shrink-0 text-center leading-none">
-                                    ${badgeText}
-                                </div>
-                            </div>
-                            ${areaHTML}
-                        </div>
-                    `;
-                });
-
-                groupHTML += `</div>`;
-                stokContainer.insertAdjacentHTML('beforeend', groupHTML);
-            } else {
-                stokContainer.innerHTML = `<div class="text-center text-gray-500 text-xs py-8 w-full font-medium italic bg-gray-50 rounded-xl border border-gray-100">Stok belum tersedia.</div>`;
-            }
-        }
-
-        // --- Logika Pull-to-Refresh (Scroll dari atas ke bawah) ---
-        const tabContentStok = document.getElementById('tabContentStok');
-        const ptrIndicator = document.getElementById('pullToRefreshIndicator');
-        const ptrIcon = document.getElementById('ptrIcon');
-        const ptrText = document.getElementById('ptrText');
-
-        let ptrStartY = 0;
-        let ptrCurrentPull = 0;
-        let isPullingDown = false;
-        const PTR_THRESHOLD = 55;
-
-        tabContentStok.addEventListener('touchstart', (e) => {
-            if (tabContentStok.scrollTop <= 0 && !isRefreshingStok) {
-                ptrStartY = e.touches[0].clientY;
-                isPullingDown = true;
-                ptrIndicator.style.transition = 'none';
-            } else {
-                isPullingDown = false;
-            }
-        }, { passive: true });
-
-        tabContentStok.addEventListener('touchmove', (e) => {
-            if (!isPullingDown || isRefreshingStok) return;
-
-            const currentY = e.touches[0].clientY;
-            const diffY = currentY - ptrStartY;
-
-            if (diffY > 0 && tabContentStok.scrollTop <= 0) {
-                ptrCurrentPull = Math.min(diffY * 0.45, 85);
-                ptrIndicator.style.height = `${ptrCurrentPull}px`;
-                ptrIndicator.style.opacity = Math.min(ptrCurrentPull / 40, 1);
-
-                if (ptrCurrentPull >= PTR_THRESHOLD) {
-                    ptrIcon.className = 'fa-solid fa-arrow-down text-[10px] transition-transform duration-200 rotate-180';
-                    ptrText.textContent = 'Lepaskan untuk refresh stok';
-                } else {
-                    ptrIcon.className = 'fa-solid fa-arrow-down text-[10px] transition-transform duration-200';
-                    ptrText.textContent = 'Tarik ke bawah untuk refresh';
-                }
-            } else if (diffY < 0) {
-                isPullingDown = false;
-                ptrCurrentPull = 0;
-                ptrIndicator.style.height = '0px';
-                ptrIndicator.style.opacity = '0';
-            }
-        }, { passive: true });
-
-        tabContentStok.addEventListener('touchend', async () => {
-            if (!isPullingDown) return;
-            isPullingDown = false;
-            ptrIndicator.style.transition = 'all 0.25s ease-out';
-
-            if (ptrCurrentPull >= PTR_THRESHOLD && !isRefreshingStok) {
-                ptrIndicator.style.height = '38px';
-                ptrIndicator.style.opacity = '1';
-                ptrIcon.className = 'fa-solid fa-rotate fa-spin text-[10px]';
-                ptrText.textContent = 'Memperbarui stok...';
-
-                await loadStokData(true);
-
-                ptrIndicator.style.height = '0px';
-                ptrIndicator.style.opacity = '0';
-                setTimeout(() => {
-                    ptrIcon.className = 'fa-solid fa-arrow-down text-[10px] transition-transform duration-200';
-                    ptrText.textContent = 'Tarik ke bawah untuk refresh';
-                }, 250);
-            } else {
-                ptrIndicator.style.height = '0px';
-                ptrIndicator.style.opacity = '0';
-            }
-            ptrCurrentPull = 0;
-        });
-        
-        // Listener tombol filter
-        document.querySelectorAll('.filter-btn').forEach(btn => {
-            btn.addEventListener('click', function() {
-                const group = this.getAttribute('data-group');
-                setActiveFilterButton(group);
-                renderStockUI(group);
-            });
-        });
-
-        // Trigger
-        document.getElementById('btnCekStok').addEventListener('click', () => loadStokData(false));
-        window.addEventListener('DOMContentLoaded', () => loadStokData(false));
-        
-        // --- Hilangkan Splash Screen Otomatis ---
-        window.addEventListener('DOMContentLoaded', () => {
-            const splash = document.getElementById('appSplashScreen');
-            if (splash) {
-                setTimeout(() => {
-                    splash.classList.add('opacity-0', 'pointer-events-none');
-                    setTimeout(() => splash.remove(), 500);
-                }, 1500);
-            }
-        });
-    </script>
-</body>
-</html>
+    return res.status(200).json({
+      status: true,
+      partial: isPartial,
+      sources,
+      allowed_groups: ALLOWED_PREFIXES,
+      total: filtered.length,
+      updated_at: new Date(updatedAt).toISOString(),
+      data: filtered,
+    });
+  } catch (error) {
+    res.setHeader('Cache-Control', 'no-store');
+    return res.status(500).json({
+      status: false,
+      error: 'Gagal mengambil data stok',
+    });
+  }
+}
