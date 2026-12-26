@@ -11,15 +11,17 @@ const ALLOWED_XDA_CODES = new Set([
 const EXCLUDED_EXACT = new Set(['ARF55']);
 const EXCLUDED_SUFFIX_REGEX = /[0-9][MA]$/i;
 
+const INTERNAL_API_KEY = process.env.CEK_STOK_KEY;
+
 const CACHE_TTL_MS = 30 * 1000;
 const FETCH_TIMEOUT_MS = 10 * 1000;
 
 let memoryCache = { timestamp: 0, items: null };
 
 function setCorsHeaders(res) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Origin', 'https://jpdatah2h.my.id');
   res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Accept');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Accept, x-internal-key');
 }
 
 function extractProductCode(item) {
@@ -130,6 +132,11 @@ export default async function handler(req, res) {
   setCorsHeaders(res);
   if (req.method === 'OPTIONS') return res.status(204).end();
   if (req.method !== 'GET') return res.status(405).json({ status: false, error: 'Method not allowed. Gunakan GET.' });
+
+  const clientKey = req.headers['x-internal-key'];
+  if (!INTERNAL_API_KEY || !clientKey || clientKey !== INTERNAL_API_KEY) {
+    return res.status(403).json({ status: false, error: 'Akses ditolak.' });
+  }
 
   try {
     const idGrupParam = String(req.query.id_grup || '').trim().toUpperCase();
