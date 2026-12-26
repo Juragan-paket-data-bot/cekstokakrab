@@ -1,4 +1,4 @@
-const CACHE_NAME = 'stok-akrab-v3';
+const CACHE_NAME = 'stok-akrab-v4';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
