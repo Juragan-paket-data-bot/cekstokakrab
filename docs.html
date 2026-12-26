@@ -287,12 +287,26 @@
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+                   <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
                         <div class="flex items-center justify-between mb-2">
                             <span class="font-mono font-extrabold text-sm px-2.5 py-1 rounded-lg bg-brand-50 text-brand-700 border border-brand-200">XDA</span>
                             <span class="text-[11px] font-semibold text-slate-400">Grup 01</span>
                         </div>
-                        <p class="text-xs text-slate-600 leading-relaxed">Semua produk berawalan <code class="font-mono font-semibold">XDA</code>. Menggunakan nama paket dari respons API atau kode produk sebagai label.</p>
+                        <p class="text-xs text-slate-600 leading-relaxed mb-3">Hanya 12 kode produk <code class="font-mono font-semibold">XDA</code> berikut yang didukung oleh API:</p>
+                        <div class="flex flex-wrap gap-1.5">
+                            <span class="px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 font-mono text-[10px] font-semibold text-slate-700">XDA13</span>
+                            <span class="px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 font-mono text-[10px] font-semibold text-slate-700">XDA18</span>
+                            <span class="px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 font-mono text-[10px] font-semibold text-slate-700">XDA23</span>
+                            <span class="px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 font-mono text-[10px] font-semibold text-slate-700">XDA28</span>
+                            <span class="px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 font-mono text-[10px] font-semibold text-slate-700">XDA33</span>
+                            <span class="px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 font-mono text-[10px] font-semibold text-slate-700">XDA38</span>
+                            <span class="px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 font-mono text-[10px] font-semibold text-slate-700">XDA43</span>
+                            <span class="px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 font-mono text-[10px] font-semibold text-slate-700">XDA48</span>
+                            <span class="px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 font-mono text-[10px] font-semibold text-slate-700">XDA58</span>
+                            <span class="px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 font-mono text-[10px] font-semibold text-slate-700">XDA68</span>
+                            <span class="px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 font-mono text-[10px] font-semibold text-slate-700">XDA78</span>
+                            <span class="px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 font-mono text-[10px] font-semibold text-slate-700">XDA88</span>
+                        </div>
                     </div>
 
                     <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
@@ -535,7 +549,13 @@
                             <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono text-[11px] font-bold">200 OK</span>
                         </div>
                         <pre class="p-4 font-mono text-[11.5px] leading-relaxed text-slate-200 overflow-x-auto code-scroll">{
+ {
   "status": true,
+  "partial": false,
+  "sources": { "xda": "ok", "other": "ok" },
+  "allowed_groups": ["XDA", "XLA", "ARF", "XM", "KDA"],
+  "total": 2,
+  "updated_at": "2026-12-27T04:00:00.000Z",
   "data": [
     {
       "id_grup": "XLA14",
@@ -912,8 +932,8 @@
                 const duration = Math.round(performance.now() - startTime);
                 const data = await res.json();
 
-                lastNormalizedItems = normalizeAndFilter(data, strictFilter);
-                const displayPayload = strictFilter
+               lastNormalizedItems = res.ok ? normalizeAndFilter(data, strictFilter) : [];
+                const displayPayload = (res.ok && strictFilter)
                     ? {
                         status: true,
                         filtered_groups: selectedGroup ? [selectedGroup] : ALLOWED_GROUPS,
