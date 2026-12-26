@@ -87,10 +87,15 @@
     <div id="appSplashScreen" class="fixed inset-0 z-50 bg-[#064e3b] flex items-center justify-center transition-opacity duration-500">
         <img src="./splash.png" alt="Splash Screen" loading="eager" fetchpriority="high" class="w-full h-full object-contain">
         
-        <!-- Animasi Loading Bawah -->
-        <div class="absolute bottom-10 left-1/2 -translate-x-1/2 flex items-center gap-2 px-4 py-1.5 rounded-full bg-black/40 backdrop-blur-sm border border-white/15 text-white shadow-lg">
-            <i class="fa-solid fa-circle-notch fa-spin text-brand-main text-xs"></i>
-            <span class="text-[11px] font-semibold tracking-wider animate-pulse">Memuat aplikasi...</span>
+       <!-- Animasi Loading & Progress Bar Bawah -->
+        <div class="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 px-4 py-2.5 rounded-2xl bg-black/45 backdrop-blur-sm border border-white/15 text-white shadow-lg w-52">
+            <div class="flex items-center gap-2">
+                <i class="fa-solid fa-circle-notch fa-spin text-brand-main text-xs"></i>
+                <span class="text-[11px] font-semibold tracking-wider animate-pulse">Memuat aplikasi...</span>
+            </div>
+            <div class="w-full h-1 bg-white/20 rounded-full overflow-hidden">
+                <div id="splashProgressBar" class="h-full bg-brand-main rounded-full" style="width: 0%; transition: width 4000ms linear;"></div>
+            </div>
         </div>
     </div>
 
@@ -961,6 +966,14 @@
        // --- Hilangkan Splash Screen Otomatis (Jeda 4 Detik setelah selesai dimuat) ---
         window.addEventListener('load', () => {
             const splash = document.getElementById('appSplashScreen');
+            const progressBar = document.getElementById('splashProgressBar');
+
+            if (progressBar) {
+                requestAnimationFrame(() => {
+                    progressBar.style.width = '100%';
+                });
+            }
+
             if (splash) {
                 setTimeout(() => {
                     splash.classList.add('opacity-0', 'pointer-events-none');
