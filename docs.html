@@ -177,9 +177,9 @@
                 <div class="bg-gradient-to-br from-brand-900 via-brand-900 to-slate-900 rounded-3xl p-6 sm:p-8 text-white relative overflow-hidden shadow-xl">
                     <div class="absolute -right-12 -top-12 w-56 h-56 bg-brand-500/20 rounded-full blur-3xl pointer-events-none"></div>
                     <div class="relative z-10">
-                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-brand-200 text-xs font-semibold mb-4">
-                            <i class="fa-solid fa-code"></i>
-                            <span>REST JSON API • Publik</span>
+                       <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-brand-200 text-xs font-semibold mb-4">
+                            <i class="fa-solid fa-lock"></i>
+                            <span>REST JSON API • Privat (Internal)</span>
                         </div>
                         <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight mb-3">
                             Dokumentasi API Stok Akrab
@@ -209,10 +209,10 @@
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
                         <div class="w-9 h-9 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center mb-3">
-                            <i class="fa-solid fa-lock-open"></i>
+                            <i class="fa-solid fa-key"></i>
                         </div>
-                        <h3 class="text-xs font-bold text-slate-900 mb-1">Tanpa API Key</h3>
-                        <p class="text-xs text-slate-500 leading-relaxed">Akses langsung menggunakan metode HTTP <code class="font-mono text-slate-700">GET</code> tanpa autentikasi token.</p>
+                        <h3 class="text-xs font-bold text-slate-900 mb-1">Wajib Header Key</h3>
+                        <p class="text-xs text-slate-500 leading-relaxed">Setiap request wajib menyertakan header <code class="font-mono text-slate-700">x-internal-key</code> yang valid.</p>
                     </div>
                     <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
                         <div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center mb-3">
@@ -386,10 +386,16 @@
                             </div>
                         </div>
 
+                       <!-- Input Internal Key -->
+                        <div>
+                            <label for="pgInternalKey" class="block text-xs font-bold text-slate-700 mb-1.5">2. Header <code class="font-mono text-brand-700">x-internal-key</code> (Wajib)</label>
+                            <input id="pgInternalKey" type="password" placeholder="Masukkan nilai CEK_STOK_KEY Anda..." class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500 transition-all">
+                        </div>
+
                         <!-- Kode Produk Input & Filter Toggle -->
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
                             <div>
-                                <label for="pgKodeProduk" class="block text-xs font-bold text-slate-700 mb-1.5">2. Parameter <code class="font-mono text-brand-700">kode_produk</code> (Opsional)</label>
+                                <label for="pgKodeProduk" class="block text-xs font-bold text-slate-700 mb-1.5">3. Parameter <code class="font-mono text-brand-700">kode_produk</code> (Opsional)</label>
                                 <input id="pgKodeProduk" type="text" placeholder="Contoh: XLA14, XDA15, ARF10..." class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500 transition-all">
                             </div>
 
@@ -550,9 +556,17 @@
                     <div class="bg-slate-950 rounded-2xl border border-slate-800 overflow-hidden">
                         <div class="px-4 py-2.5 bg-slate-900 border-b border-slate-800 flex items-center justify-between">
                             <span class="text-xs font-bold text-white">Contoh Respons Gagal</span>
-                            <span class="px-2 py-0.5 rounded bg-red-500/20 text-red-300 font-mono text-[11px] font-bold">500 Error</span>
+                            <span class="px-2 py-0.5 rounded bg-red-500/20 text-red-300 font-mono text-[11px] font-bold">403 / 500 Error</span>
                         </div>
-                        <pre class="p-4 font-mono text-[11.5px] leading-relaxed text-slate-200 overflow-x-auto code-scroll">{
+                        <pre class="p-4 font-mono text-[11.5px] leading-relaxed text-slate-200 overflow-x-auto code-scroll">// 403 Forbidden (x-internal-key kosong / salah)
+{
+  "status": false,
+  "error": "Akses ditolak."
+}
+
+// 500 Internal Server Error
+{
+  "status": false,
   "error": "Gagal mengambil data stok"
 }</pre>
                         <div class="px-4 pb-4 text-[11px] text-slate-400 leading-relaxed">
@@ -668,14 +682,14 @@
         // --- Code Snippets ---
         function renderCodeSnippet(url) {
             const snippets = {
-                curl: `curl -X GET "${url}" \\\n  -H "Accept: application/json"`,
-                js: `async function getStokAkrab() {\n  const response = await fetch("${url}", {\n    method: "GET",\n    headers: {\n      "Accept": "application/json"\n    }\n  });\n\n  if (!response.ok) {\n    throw new Error(\`HTTP error! status: \${response.status}\`);\n  }\n\n  const data = await response.json();\n  console.log(data);\n}\n\ngetStokAkrab();`,
-                php: `<?php\n$curl = curl_init();\n\ncurl_setopt_array($curl, [\n    CURLOPT_URL => "${url}",\n    CURLOPT_RETURNTRANSFER => true,\n    CURLOPT_HTTPHEADER => [\n        "Accept: application/json"\n    ],\n]);\n\n$response = curl_exec($curl);\ncurl_close($curl);\n\n$data = json_decode($response, true);\nprint_r($data);`,
-                python: `import requests\n\nurl = "${url}"\nheaders = {"Accept": "application/json"}\n\nresponse = requests.get(url, headers=headers, timeout=15)\nresponse.raise_for_status()\n\ndata = response.json()\nprint(data)`
+                curl: `curl -X GET "${url}" \\\n  -H "Accept: application/json" \\\n  -H "x-internal-key: YOUR_CEK_STOK_KEY"`,
+                js: `async function getStokAkrab() {\n  const response = await fetch("${url}", {\n    method: "GET",\n    headers: {\n      "Accept": "application/json",\n      "x-internal-key": "YOUR_CEK_STOK_KEY"\n    }\n  });\n\n  if (!response.ok) {\n    throw new Error(\`HTTP error! status: \${response.status}\`);\n  }\n\n  const data = await response.json();\n  console.log(data);\n}\n\ngetStokAkrab();`,
+                php: `<?php\n$curl = curl_init();\n\ncurl_setopt_array($curl, [\n    CURLOPT_URL => "${url}",\n    CURLOPT_RETURNTRANSFER => true,\n    CURLOPT_HTTPHEADER => [\n        "Accept: application/json",\n        "x-internal-key: YOUR_CEK_STOK_KEY"\n    ],\n]);\n\n$response = curl_exec($curl);\ncurl_close($curl);\n\n$data = json_decode($response, true);\nprint_r($data);`,
+                python: `import requests\n\nurl = "${url}"\nheaders = {\n    "Accept": "application/json",\n    "x-internal-key": "YOUR_CEK_STOK_KEY"\n}\n\nresponse = requests.get(url, headers=headers, timeout=15)\nresponse.raise_for_status()\n\ndata = response.json()\nprint(data)`
             };
             document.getElementById('codeSnippetOutput').textContent = snippets[currentLang];
         }
-
+        
         function copyCurrentSnippet() {
             copyText(document.getElementById('codeSnippetOutput').textContent, `Kode ${currentLang.toUpperCase()} disalin`);
         }
@@ -887,10 +901,14 @@
             const startTime = performance.now();
             const fetchUrl = buildFetchUrl();
 
+           const internalKey = document.getElementById('pgInternalKey').value.trim();
+
             try {
-                const res = await fetch(fetchUrl, {
-                    headers: { 'Accept': 'application/json' }
-                });
+                const headers = { 'Accept': 'application/json' };
+                if (internalKey) headers['x-internal-key'] = internalKey;
+
+                const res = await fetch(fetchUrl, { headers });
+                
                 const duration = Math.round(performance.now() - startTime);
                 const data = await res.json();
 
