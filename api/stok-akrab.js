@@ -1,9 +1,11 @@
 const UPSTREAM_URL = 'https://apistokakrab.my.id/api.php';
 const XDA_UPSTREAM_URL = process.env.XDA_UPSTREAM_URL || 'https://juraganxl.my.id/api/regulers';
-const XDA_API_KEY = process.env.XDA_API_KEY || 'bunderkananbunderkanankirikotaksegitigaatas';
+const AM_UPSTREAM_URL = process.env.AM_UPSTREAM_URL || 'https://juraganxl.my.id/api/stocks-am';
+const XDA_API_KEY = process.env.XDA_API_KEY || '7798b3d31eb038b19b08c1a2d1b87b94e5a2cdb7';
+const AM_API_KEY = process.env.AM_API_KEY || XDA_API_KEY;
 
-const ALLOWED_PREFIXES = ['XDA', 'XLA', 'ARF', 'XM', 'KDA'];
-const NON_XDA_PREFIXES = ['XLA', 'ARF', 'XM', 'KDA'];
+const ALLOWED_PREFIXES = ['XDA', 'XLA', 'ARF', 'KDA', 'AM'];
+const NON_XDA_PREFIXES = ['XLA', 'ARF', 'KDA'];
 const ALLOWED_XDA_CODES = new Set([
   'XDA13', 'XDA18', 'XDA23', 'XDA28', 'XDA33', 'XDA38',
   'XDA43', 'XDA48', 'XDA58', 'XDA68', 'XDA78', 'XDA88',
@@ -82,6 +84,25 @@ function normalizeXdaItem(item) {
   };
 }
 
+function normalizeAmItem(item) {
+  if (!item || typeof item !== 'object') return null;
+  const code = String(item.config || '').trim().toUpperCase();
+  if (!code || !code.startsWith('AM')) return null;
+  const count = Number(item.count ?? 0);
+  const open = Boolean(item.open);
+  const quotaAllocation = item.quota_allocation ?? null;
+  return {
+    id_grup: code,
+    stok: open ? count : 0,
+    'Nama kuota': code,
+    deskripsi: formatQuotaAllocation(quotaAllocation),
+    config: code,
+    count,
+    open,
+    quota_allocation: quotaAllocation,
+  };
+}
+
 async function fetchJsonWithTimeout(url, extraHeaders = {}) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
@@ -98,14 +119,16 @@ async function fetchJsonWithTimeout(url, extraHeaders = {}) {
 }
 
 async function fetchUpstreamStrictItems() {
-  const [otherResult, xdaResult] = await Promise.allSettled([
+  const [otherResult, xdaResult, amResult] = await Promise.allSettled([
     fetchJsonWithTimeout(UPSTREAM_URL),
     fetchJsonWithTimeout(XDA_UPSTREAM_URL, { 'x-api-key': XDA_API_KEY }),
+    fetchJsonWithTimeout(AM_UPSTREAM_URL, { 'x-api-key': AM_API_KEY }),
   ]);
 
   const otherOk = otherResult.status === 'fulfilled';
   const xdaOk = xdaResult.status === 'fulfilled';
-  if (!otherOk && !xdaOk) throw new Error('Semua upstream gagal diambil');
+  const amOk = amResult.status === 'fulfilled' && !amResult.value?.error;
+  if (!otherOk && !xdaOk && !amOk) throw new Error('Semua upstream gagal diambil');
 
   let validOtherItems = [];
   if (otherOk) {
@@ -121,7 +144,14 @@ async function fetchUpstreamStrictItems() {
     validXdaItems = xdaList.map(normalizeXdaItem).filter(Boolean);
   }
 
-  const items = [...validXdaItems, ...validOtherItems].sort((a, b) => {
+  let validAmItems = [];
+  if (amOk) {
+    const rawAm = amResult.value;
+    const amList = Array.isArray(rawAm) ? rawAm : Array.isArray(rawAm?.data) ? rawAm.data : [];
+    validAmItems = amList.map(normalizeAmItem).filter(Boolean);
+  }
+
+  const items = [...validXdaItems, ...validOtherItems, ...validAmItems].sort((a, b) => {
     const codeA = extractProductCode(a);
     const codeB = extractProductCode(b);
     const numA = parseInt(codeA.replace(/\D/g, ''), 10) || 0;
@@ -132,8 +162,12 @@ async function fetchUpstreamStrictItems() {
 
   return {
     items,
-    partial: !otherOk || !xdaOk,
-    sources: { xda: xdaOk ? 'ok' : 'error', other: otherOk ? 'ok' : 'error' },
+    partial: !otherOk || !xdaOk || !amOk,
+    sources: {
+      xda: xdaOk ? 'ok' : 'error',
+      other: otherOk ? 'ok' : 'error',
+      am: amOk ? 'ok' : 'error',
+    },
   };
 }
 
@@ -163,7 +197,7 @@ export default async function handler(req, res) {
     let baseItems;
     let cacheStatus = 'HIT';
     let isPartial = false;
-    let sources = { xda: 'ok', other: 'ok' };
+    let sources = { xda: 'ok', other: 'ok', am: 'ok' };
     let updatedAt = memoryCache.timestamp;
 
     if (isCacheValid) {
@@ -199,7 +233,7 @@ export default async function handler(req, res) {
       updated_at: new Date(updatedAt).toISOString(),
       data: filtered,
     });
- } catch (error) {
+  } catch (error) {
     res.setHeader('Cache-Control', 'no-store');
     return res.status(500).json({ status: false, error: 'Gagal mengambil data stok' });
   }
