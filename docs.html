@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dokumentasi API Stok Akrab — Juragan Paket Data</title>
-    <meta name="description" content="Dokumentasi resmi dan playground interaktif API Stok Akrab (XDA, XLA, ARF, KDA, AM) — Juragan Paket Data H2H.">
+    <title>Dokumentasi API Stok Akrab &amp; Cek Kuota — Juragan Paket Data</title>
+    <meta name="description" content="Dokumentasi resmi dan playground interaktif API Stok Akrab (XDA, XLA, ARF, KDA, AM) serta API Cek Kuota — Juragan Paket Data H2H.">
     <meta name="theme-color" content="#064e3b">
 
     <!-- Tailwind CSS -->
@@ -97,9 +97,9 @@
                     <div>
                         <div class="flex items-center gap-2">
                             <span class="font-extrabold text-slate-900 text-sm sm:text-base tracking-tight leading-none">JURAGAN PAKET DATA</span>
-                            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-brand-100 text-brand-800">API v1.0</span>
+                            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-brand-100 text-brand-800">API v1.1</span>
                         </div>
-                        <span class="text-[10px] font-semibold text-brand-600 tracking-wider uppercase block mt-0.5">H2H Stok Akrab Docs</span>
+                        <span class="text-[10px] font-semibold text-brand-600 tracking-wider uppercase block mt-0.5">H2H Stok Akrab &amp; Checker Docs</span>
                     </div>
                 </a>
             </div>
@@ -137,26 +137,37 @@
         <!-- Desktop Sidebar -->
         <aside class="hidden lg:block w-60 shrink-0 py-8">
             <div class="sticky top-24 space-y-6">
-                <div>
-                    <p class="px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Mulai</p>
-                    <nav class="space-y-1 text-xs" id="desktopNav">
-                        <a href="#ringkasan" class="nav-link active block px-3 py-2 rounded-l-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors">Ringkasan &amp; Base URL</a>
-                        <a href="#endpoint" class="nav-link block px-3 py-2 rounded-l-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors">Endpoint &amp; Parameter</a>
-                        <a href="#grup" class="nav-link block px-3 py-2 rounded-l-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors">Daftar 5 Grup &amp; Aturan</a>
-                        <a href="#playground" class="nav-link block px-3 py-2 rounded-l-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors">API Playground (Live)</a>
-                        <a href="#contoh-kode" class="nav-link block px-3 py-2 rounded-l-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors">Contoh Integrasi</a>
-                        <a href="#respons" class="nav-link block px-3 py-2 rounded-l-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors">Skema Respons &amp; Error</a>
-                    </nav>
-                </div>
+                <nav class="space-y-4 text-xs" id="desktopNav">
+                    <div>
+                        <p class="px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Stok Akrab</p>
+                        <div class="space-y-1">
+                            <a href="#ringkasan" class="nav-link active block px-3 py-2 rounded-l-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors">Ringkasan &amp; Base URL</a>
+                            <a href="#endpoint" class="nav-link block px-3 py-2 rounded-l-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors">Endpoint &amp; Parameter</a>
+                            <a href="#grup" class="nav-link block px-3 py-2 rounded-l-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors">Daftar 5 Grup &amp; Aturan</a>
+                            <a href="#playground" class="nav-link block px-3 py-2 rounded-l-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors">Playground Stok Akrab</a>
+                            <a href="#contoh-kode" class="nav-link block px-3 py-2 rounded-l-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors">Integrasi Stok Akrab</a>
+                            <a href="#respons" class="nav-link block px-3 py-2 rounded-l-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors">Skema Respons Stok</a>
+                        </div>
+                    </div>
+
+                    <div>
+                        <p class="px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Cek Kuota</p>
+                        <div class="space-y-1">
+                            <a href="#checker-endpoint" class="nav-link block px-3 py-2 rounded-l-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors">Endpoint Cek Kuota</a>
+                            <a href="#checker-playground" class="nav-link block px-3 py-2 rounded-l-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors">Playground Cek Kuota</a>
+                            <a href="#checker-kode" class="nav-link block px-3 py-2 rounded-l-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors">Integrasi &amp; Skema Kuota</a>
+                        </div>
+                    </div>
+                </nav>
 
                 <!-- Quick Info Card -->
                 <div class="p-4 rounded-2xl bg-gradient-to-br from-brand-900 to-brand-950 text-white shadow-lg">
                     <div class="flex items-center gap-2 text-brand-400 text-xs font-bold mb-1.5">
                         <i class="fa-solid fa-layer-group"></i>
-                        <span>Cakupan Grup</span>
+                        <span>Cakupan Layanan</span>
                     </div>
                     <p class="text-[11px] text-brand-100/80 leading-relaxed mb-3">
-                        Dokumentasi ini dikhususkan untuk 5 grup stok real-time:
+                        5 grup stok real-time &amp; pengecekan sisa kuota kartu:
                     </p>
                     <div class="flex flex-wrap gap-1.5">
                         <span class="px-2 py-0.5 rounded-md bg-white/10 border border-white/15 font-mono text-[10px] font-semibold">XDA</span>
@@ -164,6 +175,7 @@
                         <span class="px-2 py-0.5 rounded-md bg-white/10 border border-white/15 font-mono text-[10px] font-semibold">ARF</span>
                         <span class="px-2 py-0.5 rounded-md bg-white/10 border border-white/15 font-mono text-[10px] font-semibold">KDA</span>
                         <span class="px-2 py-0.5 rounded-md bg-white/10 border border-white/15 font-mono text-[10px] font-semibold">AM</span>
+                        <span class="px-2 py-0.5 rounded-md bg-brand-500/25 border border-brand-400/30 text-brand-200 font-mono text-[10px] font-semibold">CHECKER</span>
                     </div>
                 </div>
             </div>
@@ -182,25 +194,41 @@
                             <span>REST JSON API • Privat (Internal)</span>
                         </div>
                         <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight mb-3">
-                            Dokumentasi API Stok Akrab
+                            Dokumentasi API Stok Akrab &amp; Cek Kuota
                         </h1>
                         <p class="text-sm text-slate-300 max-w-2xl leading-relaxed mb-6">
-                            Integrasikan pengecekan ketersediaan stok paket Akrab secara real-time ke aplikasi, bot WhatsApp/Telegram, atau sistem PPOB H2H Anda. Fokus pada 5 grup utama: <strong class="text-white">XDA, XLA, ARF, KDA, dan AM</strong>.
+                            Integrasikan pengecekan ketersediaan stok paket Akrab (<strong class="text-white">XDA, XLA, ARF, KDA, AM</strong>) dan pengecekan sisa kuota nomor pelanggan secara real-time ke aplikasi, bot WhatsApp/Telegram, atau sistem PPOB H2H Anda.
                         </p>
 
-                        <!-- Base URL Box -->
-                        <div class="bg-slate-950/70 border border-white/15 rounded-2xl p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                            <div class="min-w-0">
-                                <span class="text-[10px] uppercase tracking-wider font-bold text-brand-400 block mb-1">Base Endpoint</span>
-                                <div class="flex items-center gap-2 font-mono text-xs sm:text-sm text-white overflow-x-auto">
-                                    <span class="px-2 py-0.5 rounded-md bg-brand-500/20 text-brand-300 border border-brand-500/30 font-bold text-[11px] shrink-0">GET</span>
-                                    <code id="baseUrlText" class="truncate">https://stokakrab-jpdatah2h.vercel.app/api/stok-akrab</code>
+                        <!-- Base URL Boxes -->
+                        <div class="space-y-2.5">
+                            <div class="bg-slate-950/70 border border-white/15 rounded-2xl p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                <div class="min-w-0">
+                                    <span class="text-[10px] uppercase tracking-wider font-bold text-brand-400 block mb-1">Endpoint Stok Akrab</span>
+                                    <div class="flex items-center gap-2 font-mono text-xs sm:text-sm text-white overflow-x-auto">
+                                        <span class="px-2 py-0.5 rounded-md bg-brand-500/20 text-brand-300 border border-brand-500/30 font-bold text-[11px] shrink-0">GET</span>
+                                        <code id="baseUrlText" class="truncate">https://stokakrab-jpdatah2h.vercel.app/api/stok-akrab</code>
+                                    </div>
                                 </div>
+                                <button onclick="copyText('https://stokakrab-jpdatah2h.vercel.app/api/stok-akrab', 'URL Stok Akrab berhasil disalin')" class="shrink-0 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition-colors">
+                                    <i class="fa-regular fa-copy"></i>
+                                    <span>Salin URL</span>
+                                </button>
                             </div>
-                            <button onclick="copyText('https://stokakrab-jpdatah2h.vercel.app/api/stok-akrab', 'Base URL berhasil disalin')" class="shrink-0 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition-colors">
-                                <i class="fa-regular fa-copy"></i>
-                                <span>Salin URL</span>
-                            </button>
+
+                            <div class="bg-slate-950/70 border border-white/15 rounded-2xl p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                <div class="min-w-0">
+                                    <span class="text-[10px] uppercase tracking-wider font-bold text-sky-400 block mb-1">Endpoint Cek Kuota</span>
+                                    <div class="flex items-center gap-2 font-mono text-xs sm:text-sm text-white overflow-x-auto">
+                                        <span class="px-2 py-0.5 rounded-md bg-sky-500/20 text-sky-300 border border-sky-500/30 font-bold text-[11px] shrink-0">GET</span>
+                                        <code id="checkerBaseUrlText" class="truncate">https://stokakrab-jpdatah2h.vercel.app/api/checker</code>
+                                    </div>
+                                </div>
+                                <button onclick="copyText('https://stokakrab-jpdatah2h.vercel.app/api/checker', 'URL Cek Kuota berhasil disalin')" class="shrink-0 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition-colors">
+                                    <i class="fa-regular fa-copy"></i>
+                                    <span>Salin URL</span>
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -212,7 +240,7 @@
                             <i class="fa-solid fa-key"></i>
                         </div>
                         <h3 class="text-xs font-bold text-slate-900 mb-1">Wajib Header Key</h3>
-                        <p class="text-xs text-slate-500 leading-relaxed">Setiap request wajib menyertakan header <code class="font-mono text-slate-700">x-internal-key</code> yang valid.</p>
+                        <p class="text-xs text-slate-500 leading-relaxed">Akses eksternal ke kedua endpoint wajib menyertakan header <code class="font-mono text-slate-700">x-internal-key</code> yang valid.</p>
                     </div>
                     <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
                         <div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center mb-3">
@@ -226,15 +254,15 @@
                             <i class="fa-solid fa-bolt"></i>
                         </div>
                         <h3 class="text-xs font-bold text-slate-900 mb-1">Data Real-Time 24 Jam</h3>
-                        <p class="text-xs text-slate-500 leading-relaxed">Menampilkan stok aktual beserta rincian estimasi kuota Area 1 hingga Area 4.</p>
+                        <p class="text-xs text-slate-500 leading-relaxed">Stok Akrab (cache 30 detik) dan Cek Kuota (<code class="font-mono text-slate-700">no-store</code>) siap dipakai 24 jam.</p>
                     </div>
                 </div>
             </section>
 
-            <!-- SECTION 2: ENDPOINT & PARAMETER -->
+            <!-- SECTION 2: ENDPOINT & PARAMETER STOK AKRAB -->
             <section id="endpoint" class="scroll-mt-24 space-y-5">
                 <div>
-                    <h2 class="text-xl font-extrabold text-slate-900">Endpoint &amp; Parameter Query</h2>
+                    <h2 class="text-xl font-extrabold text-slate-900">Endpoint &amp; Parameter Query (Stok Akrab)</h2>
                     <p class="text-xs sm:text-sm text-slate-500 mt-1">Gunakan parameter opsional berikut untuk menyaring daftar stok yang dikembalikan oleh server.</p>
                 </div>
 
@@ -361,11 +389,11 @@
                 </div>
             </section>
 
-            <!-- SECTION 4: INTERACTIVE API PLAYGROUND -->
+            <!-- SECTION 4: INTERACTIVE API PLAYGROUND (STOK AKRAB) -->
             <section id="playground" class="scroll-mt-24 space-y-5">
                 <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
                     <div>
-                        <h2 class="text-xl font-extrabold text-slate-900">API Playground (Uji Langsung)</h2>
+                        <h2 class="text-xl font-extrabold text-slate-900">API Playground — Stok Akrab</h2>
                         <p class="text-xs sm:text-sm text-slate-500 mt-1">Pilih grup atau masukkan kode produk, lalu klik <strong>Kirim Request</strong> untuk melihat respons langsung dari server.</p>
                     </div>
                 </div>
@@ -388,7 +416,7 @@
 
                         <!-- Input Internal Key -->
                         <div>
-                            <label for="pgInternalKey" class="block text-xs font-bold text-slate-700 mb-1.5">2. Header <code class="font-mono text-brand-700">x-internal-key</code> (Wajib)</label>
+                            <label for="pgInternalKey" class="block text-xs font-bold text-slate-700 mb-1.5">2. Header <code class="font-mono text-brand-700">x-internal-key</code> (Wajib untuk akses eksternal)</label>
                             <input id="pgInternalKey" type="password" placeholder="Masukkan nilai CEK_STOK_KEY Anda..." class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500 transition-all">
                         </div>
 
@@ -458,11 +486,11 @@
                 </div>
             </section>
 
-            <!-- SECTION 5: CONTOH INTEGRASI -->
+            <!-- SECTION 5: CONTOH INTEGRASI STOK AKRAB -->
             <section id="contoh-kode" class="scroll-mt-24 space-y-5">
                 <div>
-                    <h2 class="text-xl font-extrabold text-slate-900">Contoh Integrasi Kode</h2>
-                    <p class="text-xs sm:text-sm text-slate-500 mt-1">Cuplikan kode berikut otomatis mengikuti parameter yang Anda pilih di API Playground di atas.</p>
+                    <h2 class="text-xl font-extrabold text-slate-900">Contoh Integrasi Kode (Stok Akrab)</h2>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-1">Cuplikan kode berikut otomatis mengikuti parameter yang Anda pilih di Playground Stok Akrab.</p>
                 </div>
 
                 <div class="bg-slate-950 rounded-2xl border border-slate-800 overflow-hidden shadow-lg">
@@ -483,11 +511,11 @@
                 </div>
             </section>
 
-            <!-- SECTION 6: SKEMA RESPONS & ERROR -->
+            <!-- SECTION 6: SKEMA RESPONS & ERROR STOK AKRAB -->
             <section id="respons" class="scroll-mt-24 space-y-5">
                 <div>
-                    <h2 class="text-xl font-extrabold text-slate-900">Skema Respons &amp; Kode Status</h2>
-                    <p class="text-xs sm:text-sm text-slate-500 mt-1">Struktur field JSON yang dikembalikan oleh endpoint dan penanganan kode status HTTP.</p>
+                    <h2 class="text-xl font-extrabold text-slate-900">Skema Respons &amp; Kode Status (Stok Akrab)</h2>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-1">Struktur field JSON yang dikembalikan oleh <code class="font-mono text-slate-700">/api/stok-akrab</code> dan penanganan kode status HTTP.</p>
                 </div>
 
                 <!-- Field Schema Table -->
@@ -581,6 +609,219 @@
                 </div>
             </section>
 
+            <!-- DIVIDER MENUJU CEK KUOTA -->
+            <div class="relative py-2">
+                <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-slate-200"></div></div>
+                <div class="relative flex justify-center">
+                    <span class="bg-[#f8fafc] px-4 text-xs font-extrabold uppercase tracking-widest text-brand-700 flex items-center gap-2">
+                        <i class="fa-solid fa-mobile-screen-button"></i>
+                        <span>API Cek Kuota (/api/checker)</span>
+                    </span>
+                </div>
+            </div>
+
+            <!-- SECTION 7: ENDPOINT CEK KUOTA -->
+            <section id="checker-endpoint" class="scroll-mt-24 space-y-5">
+                <div>
+                    <h2 class="text-xl font-extrabold text-slate-900">Endpoint &amp; Parameter Cek Kuota</h2>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-1">Mengambil informasi kartu (operator, masa aktif, masa tenggang) dan daftar paket kuota aktif berdasarkan nomor HP pelanggan. Respons tidak di-cache (<code class="font-mono text-slate-700">Cache-Control: no-store</code>).</p>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+                    <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2.5 font-mono text-xs sm:text-sm">
+                            <span class="px-2.5 py-1 rounded-lg bg-sky-600 text-white font-bold text-[11px]">GET</span>
+                            <span class="font-semibold text-slate-800">/api/checker</span>
+                        </div>
+                        <span class="text-[11px] font-medium text-slate-500">Header: <code class="font-mono text-slate-700 bg-white px-1.5 py-0.5 rounded border border-slate-200">x-internal-key</code></span>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead>
+                                <tr class="border-b border-slate-200 text-slate-500 bg-white">
+                                    <th class="py-3 px-5 font-semibold">Parameter</th>
+                                    <th class="py-3 px-4 font-semibold">Tipe</th>
+                                    <th class="py-3 px-4 font-semibold">Sifat</th>
+                                    <th class="py-3 px-4 font-semibold">Format Nilai</th>
+                                    <th class="py-3 px-5 font-semibold">Deskripsi</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 text-slate-700">
+                                <tr class="hover:bg-slate-50/70">
+                                    <td class="py-3.5 px-5 font-mono font-semibold text-sky-700">number</td>
+                                    <td class="py-3.5 px-4 font-mono text-slate-500">string (digits)</td>
+                                    <td class="py-3.5 px-4"><span class="px-2 py-0.5 rounded-full bg-red-50 text-red-600 border border-red-200 text-[10px] font-semibold">Wajib</span></td>
+                                    <td class="py-3.5 px-4 font-mono text-[11px]">0878xxxx / 62878xxxx</td>
+                                    <td class="py-3.5 px-5">Nomor HP target. Karakter non-angka otomatis dibersihkan di server; mengembalikan HTTP <code class="font-mono">400</code> jika kosong.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION 8: PLAYGROUND CEK KUOTA -->
+            <section id="checker-playground" class="scroll-mt-24 space-y-5">
+                <div>
+                    <h2 class="text-xl font-extrabold text-slate-900">API Playground — Cek Kuota</h2>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-1">Masukkan nomor HP dan klik <strong>Cek Kuota</strong> untuk melihat respons JSON maupun ringkasan kartu secara langsung.</p>
+                </div>
+
+                <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+                    <!-- Controls Area -->
+                    <div class="p-5 sm:p-6 border-b border-slate-200 space-y-4 bg-slate-50/50">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label for="ckNumber" class="block text-xs font-bold text-slate-700 mb-1.5">1. Parameter <code class="font-mono text-sky-700">number</code> (Wajib)</label>
+                                <input id="ckNumber" type="text" inputmode="numeric" placeholder="Contoh: 087812345678 atau 6287812345678" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500/40 focus:border-sky-500 transition-all">
+                            </div>
+
+                            <div>
+                                <label for="ckInternalKey" class="block text-xs font-bold text-slate-700 mb-1.5">2. Header <code class="font-mono text-sky-700">x-internal-key</code> (Tersinkronisasi)</label>
+                                <input id="ckInternalKey" type="password" placeholder="Masukkan nilai CEK_STOK_KEY Anda..." class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500/40 focus:border-sky-500 transition-all">
+                            </div>
+                        </div>
+
+                        <!-- Request Bar -->
+                        <div class="flex flex-col sm:flex-row gap-2.5">
+                            <div class="flex-1 flex items-center bg-slate-900 rounded-xl px-3.5 py-2.5 border border-slate-800 overflow-hidden">
+                                <span class="text-[11px] font-mono font-bold text-sky-400 mr-2.5 shrink-0">GET</span>
+                                <input id="ckPreviewUrl" type="text" readonly class="w-full bg-transparent text-slate-200 font-mono text-xs focus:outline-none truncate">
+                                <button type="button" onclick="copyText(document.getElementById('ckPreviewUrl').value, 'URL Cek Kuota disalin')" class="ml-2 text-slate-400 hover:text-white transition-colors shrink-0" title="Salin URL">
+                                    <i class="fa-regular fa-copy text-xs"></i>
+                                </button>
+                            </div>
+                            <button id="btnSendChecker" type="button" class="shrink-0 inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 active:scale-[0.98] text-white text-xs font-bold shadow-md shadow-sky-600/20 transition-all">
+                                <i id="btnCheckerIcon" class="fa-solid fa-magnifying-glass text-[11px]"></i>
+                                <span>Cek Kuota</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Response Header Bar -->
+                    <div class="px-5 py-3 bg-slate-900 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center gap-3 text-xs">
+                            <span class="font-bold text-slate-300">Respons:</span>
+                            <span id="ckStatusBadge" class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-400 font-mono text-[11px] font-semibold">Menunggu request</span>
+                            <span id="ckLatency" class="hidden font-mono text-[11px] text-slate-400"></span>
+                        </div>
+
+                        <div class="flex items-center gap-1.5">
+                            <div class="inline-flex rounded-lg bg-slate-800 p-0.5">
+                                <button id="ckViewBtnJson" type="button" class="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-sky-600 text-white transition-colors">JSON</button>
+                                <button id="ckViewBtnCard" type="button" class="px-2.5 py-1 rounded-md text-[11px] font-semibold text-slate-400 hover:text-white transition-colors">Ringkasan Kartu</button>
+                            </div>
+                            <button id="btnCopyCheckerResponse" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] font-semibold transition-colors">
+                                <i class="fa-regular fa-copy mr-1"></i>Salin
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Response Body: JSON -->
+                    <div id="ckJsonWrap" class="bg-slate-950 p-5 max-h-[420px] overflow-auto code-scroll">
+                        <pre id="ckJsonOutput" class="font-mono text-xs leading-relaxed text-slate-400">// Masukkan nomor HP lalu klik "Cek Kuota" untuk menguji endpoint live.</pre>
+                    </div>
+
+                    <!-- Response Body: Visual Summary -->
+                    <div id="ckCardWrap" class="hidden bg-slate-50 max-h-[420px] overflow-auto">
+                        <div id="ckCardOutput" class="p-6 text-center text-xs text-slate-400">
+                            Belum ada data. Jalankan request terlebih dahulu.
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION 9: CONTOH INTEGRASI & SKEMA CEK KUOTA -->
+            <section id="checker-kode" class="scroll-mt-24 space-y-5">
+                <div>
+                    <h2 class="text-xl font-extrabold text-slate-900">Contoh Integrasi &amp; Skema Respons (Cek Kuota)</h2>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-1">Cuplikan kode otomatis mengikuti nomor yang Anda ketik pada Playground Cek Kuota di atas.</p>
+                </div>
+
+                <!-- Code Tabs Checker -->
+                <div class="bg-slate-950 rounded-2xl border border-slate-800 overflow-hidden shadow-lg">
+                    <div class="flex items-center justify-between px-4 py-2.5 bg-slate-900 border-b border-slate-800 overflow-x-auto">
+                        <div class="flex items-center gap-1" id="ckLangTabs">
+                            <button type="button" data-lang="curl" class="ck-lang-tab active px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-600 text-white">cURL</button>
+                            <button type="button" data-lang="js" class="ck-lang-tab px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white">JavaScript</button>
+                            <button type="button" data-lang="php" class="ck-lang-tab px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white">PHP</button>
+                            <button type="button" data-lang="python" class="ck-lang-tab px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white">Python</button>
+                        </div>
+                        <button type="button" onclick="copyCheckerSnippet()" class="shrink-0 ml-3 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition-colors">
+                            <i class="fa-regular fa-copy mr-1"></i>Salin Kode
+                        </button>
+                    </div>
+                    <div class="p-5 overflow-x-auto code-scroll">
+                        <pre id="ckCodeSnippetOutput" class="font-mono text-xs leading-relaxed text-slate-200"></pre>
+                    </div>
+                </div>
+
+                <!-- Sample 200 & Error Checker -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    <div class="bg-slate-950 rounded-2xl border border-slate-800 overflow-hidden">
+                        <div class="px-4 py-2.5 bg-slate-900 border-b border-slate-800 flex items-center justify-between">
+                            <span class="text-xs font-bold text-white">Contoh Respons Sukses</span>
+                            <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono text-[11px] font-bold">200 OK</span>
+                        </div>
+                        <pre class="p-4 font-mono text-[11.5px] leading-relaxed text-slate-200 overflow-x-auto code-scroll">{
+  "success": true,
+  "code": "000",
+  "message": "Sukses",
+  "data": {
+    "subs_info": {
+      "msisdn": "6287812345678",
+      "operator": "XL",
+      "exp_date": "06-03-2037",
+      "grace_until": "31-12-2035"
+    },
+    "package_info": {
+      "error_message": null,
+      "packages": [
+        {
+          "name": "SuperMini",
+          "expiry": "31-12-2049",
+          "quotas": [
+            {
+              "name": "Kuota Bersama",
+              "percent": 80,
+              "total": "15GB",
+              "remaining": "12GB"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}</pre>
+                    </div>
+
+                    <div class="bg-slate-950 rounded-2xl border border-slate-800 overflow-hidden">
+                        <div class="px-4 py-2.5 bg-slate-900 border-b border-slate-800 flex items-center justify-between">
+                            <span class="text-xs font-bold text-white">Contoh Respons Gagal</span>
+                            <span class="px-2 py-0.5 rounded bg-red-500/20 text-red-300 font-mono text-[11px] font-bold">400 / 403 / 500</span>
+                        </div>
+                        <pre class="p-4 font-mono text-[11.5px] leading-relaxed text-slate-200 overflow-x-auto code-scroll">// 400 Bad Request (number kosong / bukan angka)
+{
+  "status": false,
+  "error": "Parameter 'number' wajib diisi angka yang valid"
+}
+
+// 403 Forbidden (origin tidak diizinkan &amp; x-internal-key salah)
+{
+  "status": false,
+  "error": "Akses ditolak."
+}
+
+// 500 Internal Server Error (upstream timeout / gagal)
+{
+  "status": false,
+  "error": "Gagal mengambil data dari server"
+}</pre>
+                    </div>
+                </div>
+            </section>
+
             <!-- Footer -->
             <footer class="pt-8 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
                 <span>&copy; 2027 <strong class="text-slate-700">Juragan Paket Data</strong> — PPOB Automations</span>
@@ -591,6 +832,7 @@
 
     <script>
         const PUBLIC_BASE_URL = 'https://stokakrab-jpdatah2h.vercel.app/api/stok-akrab';
+        const PUBLIC_CHECKER_URL = 'https://stokakrab-jpdatah2h.vercel.app/api/checker';
         const ALLOWED_GROUPS = ['XDA', 'XLA', 'ARF', 'KDA', 'AM'];
         const XLA_DICT = {
             'XLA14': 'SuperMini', 'XLA20': 'SuperMini V2', 'XLA32': 'Mini',
@@ -602,6 +844,18 @@
         let currentLang = 'curl';
         let lastRawJsonString = '';
         let lastNormalizedItems = [];
+
+        let ckCurrentLang = 'curl';
+        let lastCheckerJsonString = '';
+
+        // --- Helper Same Origin ---
+        function isSameOriginHost() {
+            return window.location.hostname === 'stokakrab-jpdatah2h.vercel.app' ||
+                   window.location.hostname === 'jpdatah2h.my.id' ||
+                   window.location.hostname === 'www.jpdatah2h.my.id' ||
+                   window.location.hostname === 'localhost' ||
+                   window.location.hostname === '127.0.0.1';
+        }
 
         // --- Toast Helper ---
         let toastTimer;
@@ -627,6 +881,20 @@
                 showToast(msg);
             });
         }
+
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        // --- Sync x-internal-key between both playgrounds ---
+        const pgKeyInput = document.getElementById('pgInternalKey');
+        const ckKeyInput = document.getElementById('ckInternalKey');
+        pgKeyInput.addEventListener('input', () => { ckKeyInput.value = pgKeyInput.value; });
+        ckKeyInput.addEventListener('input', () => { pgKeyInput.value = ckKeyInput.value; });
 
         // --- Mobile Drawer ---
         const mobileDrawer = document.getElementById('mobileDrawer');
@@ -657,80 +925,6 @@
             });
         }, { passive: true });
 
-        // --- Build URLs ---
-        function buildDisplayUrl() {
-            const url = new URL(PUBLIC_BASE_URL);
-            const kode = document.getElementById('pgKodeProduk').value.replace(/\s+/g, '').toUpperCase();
-            if (selectedGroup) url.searchParams.set('id_grup', selectedGroup);
-            if (kode) url.searchParams.set('kode_produk', kode);
-            return url.toString();
-        }
-
-        function buildFetchUrl() {
-            const isSameOrigin = window.location.hostname === 'stokakrab-jpdatah2h.vercel.app' ||
-                                 window.location.hostname === 'jpdatah2h.my.id' ||
-                                 window.location.hostname === 'www.jpdatah2h.my.id' ||
-                                 window.location.hostname === 'localhost' ||
-                                 window.location.hostname === '127.0.0.1';
-            const base = isSameOrigin ? `${window.location.origin}/api/stok-akrab` : PUBLIC_BASE_URL;
-            const url = new URL(base);
-            const kode = document.getElementById('pgKodeProduk').value.replace(/\s+/g, '').toUpperCase();
-            if (selectedGroup) url.searchParams.set('id_grup', selectedGroup);
-            if (kode) url.searchParams.set('kode_produk', kode);
-            return url.toString();
-        }
-
-        function updatePreviewAndSnippets() {
-            const fullUrl = buildDisplayUrl();
-            document.getElementById('pgPreviewUrl').value = fullUrl;
-            renderCodeSnippet(fullUrl);
-        }
-
-        // --- Code Snippets ---
-        function renderCodeSnippet(url) {
-            const snippets = {
-                curl: `curl -X GET "${url}" \\\n  -H "Accept: application/json" \\\n  -H "x-internal-key: YOUR_CEK_STOK_KEY"`,
-                js: `async function getStokAkrab() {\n  const response = await fetch("${url}", {\n    method: "GET",\n    headers: {\n      "Accept": "application/json",\n      "x-internal-key": "YOUR_CEK_STOK_KEY"\n    }\n  });\n\n  if (!response.ok) {\n    throw new Error(\`HTTP error! status: \${response.status}\`);\n  }\n\n  const data = await response.json();\n  console.log(data);\n}\n\ngetStokAkrab();`,
-                php: `<?php\n$curl = curl_init();\n\ncurl_setopt_array($curl, [\n    CURLOPT_URL => "${url}",\n    CURLOPT_RETURNTRANSFER => true,\n    CURLOPT_HTTPHEADER => [\n        "Accept: application/json",\n        "x-internal-key: YOUR_CEK_STOK_KEY"\n    ],\n]);\n\n$response = curl_exec($curl);\ncurl_close($curl);\n\n$data = json_decode($response, true);\nprint_r($data);`,
-                python: `import requests\n\nurl = "${url}"\nheaders = {\n    "Accept": "application/json",\n    "x-internal-key": "YOUR_CEK_STOK_KEY"\n}\n\nresponse = requests.get(url, headers=headers, timeout=15)\nresponse.raise_for_status()\n\ndata = response.json()\nprint(data)`
-            };
-            document.getElementById('codeSnippetOutput').textContent = snippets[currentLang];
-        }
-
-        function copyCurrentSnippet() {
-            copyText(document.getElementById('codeSnippetOutput').textContent, `Kode ${currentLang.toUpperCase()} disalin`);
-        }
-
-        // Language Tabs
-        document.querySelectorAll('.lang-tab').forEach(btn => {
-            btn.addEventListener('click', () => {
-                currentLang = btn.dataset.lang;
-                document.querySelectorAll('.lang-tab').forEach(b => {
-                    b.classList.remove('bg-brand-600', 'text-white');
-                    b.classList.add('text-slate-400');
-                });
-                btn.classList.add('bg-brand-600', 'text-white');
-                btn.classList.remove('text-slate-400');
-                updatePreviewAndSnippets();
-            });
-        });
-
-        // Group Pills
-        document.querySelectorAll('.pg-pill').forEach(btn => {
-            btn.addEventListener('click', () => {
-                selectedGroup = btn.dataset.group;
-                document.querySelectorAll('.pg-pill').forEach(b => {
-                    b.classList.remove('bg-brand-600', 'text-white', 'shadow-sm');
-                    b.classList.add('bg-white', 'text-slate-600', 'border', 'border-slate-200');
-                });
-                btn.classList.add('bg-brand-600', 'text-white', 'shadow-sm');
-                btn.classList.remove('bg-white', 'text-slate-600', 'border', 'border-slate-200');
-                updatePreviewAndSnippets();
-            });
-        });
-
-        document.getElementById('pgKodeProduk').addEventListener('input', updatePreviewAndSnippets);
-
         // --- JSON Syntax Highlighter ---
         function syntaxHighlight(jsonStr) {
             const escaped = jsonStr
@@ -753,7 +947,74 @@
             );
         }
 
-        // --- Normalize & Filter Data ---
+        // ============================================================
+        // 1. LOGIKA STOK AKRAB (/api/stok-akrab)
+        // ============================================================
+        function buildDisplayUrl() {
+            const url = new URL(PUBLIC_BASE_URL);
+            const kode = document.getElementById('pgKodeProduk').value.replace(/\s+/g, '').toUpperCase();
+            if (selectedGroup) url.searchParams.set('id_grup', selectedGroup);
+            if (kode) url.searchParams.set('kode_produk', kode);
+            return url.toString();
+        }
+
+        function buildFetchUrl() {
+            const base = isSameOriginHost() ? `${window.location.origin}/api/stok-akrab` : PUBLIC_BASE_URL;
+            const url = new URL(base);
+            const kode = document.getElementById('pgKodeProduk').value.replace(/\s+/g, '').toUpperCase();
+            if (selectedGroup) url.searchParams.set('id_grup', selectedGroup);
+            if (kode) url.searchParams.set('kode_produk', kode);
+            return url.toString();
+        }
+
+        function updatePreviewAndSnippets() {
+            const fullUrl = buildDisplayUrl();
+            document.getElementById('pgPreviewUrl').value = fullUrl;
+            renderCodeSnippet(fullUrl);
+        }
+
+        function renderCodeSnippet(url) {
+            const snippets = {
+                curl: `curl -X GET "${url}" \\\n  -H "Accept: application/json" \\\n  -H "x-internal-key: YOUR_CEK_STOK_KEY"`,
+                js: `async function getStokAkrab() {\n  const response = await fetch("${url}", {\n    method: "GET",\n    headers: {\n      "Accept": "application/json",\n      "x-internal-key": "YOUR_CEK_STOK_KEY"\n    }\n  });\n\n  if (!response.ok) {\n    throw new Error(\`HTTP error! status: \${response.status}\`);\n  }\n\n  const data = await response.json();\n  console.log(data);\n}\n\ngetStokAkrab();`,
+                php: `<?php\n$curl = curl_init();\n\ncurl_setopt_array($curl, [\n    CURLOPT_URL => "${url}",\n    CURLOPT_RETURNTRANSFER => true,\n    CURLOPT_HTTPHEADER => [\n        "Accept: application/json",\n        "x-internal-key: YOUR_CEK_STOK_KEY"\n    ],\n]);\n\n$response = curl_exec($curl);\ncurl_close($curl);\n\n$data = json_decode($response, true);\nprint_r($data);`,
+                python: `import requests\n\nurl = "${url}"\nheaders = {\n    "Accept": "application/json",\n    "x-internal-key": "YOUR_CEK_STOK_KEY"\n}\n\nresponse = requests.get(url, headers=headers, timeout=15)\nresponse.raise_for_status()\n\ndata = response.json()\nprint(data)`
+            };
+            document.getElementById('codeSnippetOutput').textContent = snippets[currentLang];
+        }
+
+        function copyCurrentSnippet() {
+            copyText(document.getElementById('codeSnippetOutput').textContent, `Kode ${currentLang.toUpperCase()} disalin`);
+        }
+
+        document.querySelectorAll('.lang-tab').forEach(btn => {
+            btn.addEventListener('click', () => {
+                currentLang = btn.dataset.lang;
+                document.querySelectorAll('.lang-tab').forEach(b => {
+                    b.classList.remove('bg-brand-600', 'text-white');
+                    b.classList.add('text-slate-400');
+                });
+                btn.classList.add('bg-brand-600', 'text-white');
+                btn.classList.remove('text-slate-400');
+                updatePreviewAndSnippets();
+            });
+        });
+
+        document.querySelectorAll('.pg-pill').forEach(btn => {
+            btn.addEventListener('click', () => {
+                selectedGroup = btn.dataset.group;
+                document.querySelectorAll('.pg-pill').forEach(b => {
+                    b.classList.remove('bg-brand-600', 'text-white', 'shadow-sm');
+                    b.classList.add('bg-white', 'text-slate-600', 'border', 'border-slate-200');
+                });
+                btn.classList.add('bg-brand-600', 'text-white', 'shadow-sm');
+                btn.classList.remove('bg-white', 'text-slate-600', 'border', 'border-slate-200');
+                updatePreviewAndSnippets();
+            });
+        });
+
+        document.getElementById('pgKodeProduk').addEventListener('input', updatePreviewAndSnippets);
+
         function normalizeAndFilter(rawData, strictFilter) {
             const rawList = Array.isArray(rawData) ? rawData : (Array.isArray(rawData?.data) ? rawData.data : []);
             const kodeInput = document.getElementById('pgKodeProduk').value.replace(/\s+/g, '').toUpperCase();
@@ -793,14 +1054,7 @@
                     ? (parseInt(rawStock.replace(/\D/g, ''), 10) || 0)
                     : parseInt(rawStock || 0, 10);
 
-                normalized.push({
-                    code,
-                    name,
-                    stock: rawStock,
-                    numStock,
-                    desc: desc || '-',
-                    raw: item
-                });
+                normalized.push({ code, name, stock: rawStock, numStock, desc: desc || '-', raw: item });
             });
 
             normalized.sort((a, b) => {
@@ -811,13 +1065,6 @@
             });
 
             return normalized;
-        }
-
-        function escapeHtml(str) {
-            return String(str)
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;');
         }
 
         function renderStockTable(items) {
@@ -858,7 +1105,6 @@
             `;
         }
 
-        // --- Switch Response View (JSON vs Table) ---
         const viewBtnJson = document.getElementById('viewBtnJson');
         const viewBtnTable = document.getElementById('viewBtnTable');
         const responseJsonWrap = document.getElementById('responseJsonWrap');
@@ -889,7 +1135,6 @@
             copyText(lastRawJsonString, 'Respons JSON disalin');
         });
 
-        // --- Execute Live Request ---
         document.getElementById('btnSendRequest').addEventListener('click', async () => {
             const btn = document.getElementById('btnSendRequest');
             const icon = document.getElementById('btnSendIcon');
@@ -909,14 +1154,13 @@
 
             const startTime = performance.now();
             const fetchUrl = buildFetchUrl();
-            const internalKey = document.getElementById('pgInternalKey').value.trim();
+            const internalKey = pgKeyInput.value.trim();
 
             try {
                 const headers = { 'Accept': 'application/json' };
                 if (internalKey) headers['x-internal-key'] = internalKey;
 
                 const res = await fetch(fetchUrl, { headers });
-
                 const duration = Math.round(performance.now() - startTime);
                 const data = await res.json();
 
@@ -949,7 +1193,7 @@
                 const errorPayload = {
                     error: 'Gagal terhubung ke endpoint API',
                     detail: err.message,
-                    catatan: 'Pastikan halaman diakses dari domain stokakrab-jpdatah2h.vercel.app atau aktifkan header CORS (Access-Control-Allow-Origin: *) di api/stok-akrab.js jika diakses dari domain lain.'
+                    catatan: 'Pastikan halaman diakses dari domain yang terdaftar di ALLOWED_ORIGINS atau sertakan header x-internal-key yang valid.'
                 };
                 lastRawJsonString = JSON.stringify(errorPayload, null, 2);
                 jsonOut.innerHTML = syntaxHighlight(lastRawJsonString);
@@ -966,8 +1210,235 @@
             }
         });
 
+        // ============================================================
+        // 2. LOGIKA CEK KUOTA (/api/checker)
+        // ============================================================
+        function getCleanCheckerNumber() {
+            return document.getElementById('ckNumber').value.replace(/\D/g, '');
+        }
+
+        function buildCheckerDisplayUrl() {
+            const url = new URL(PUBLIC_CHECKER_URL);
+            const num = getCleanCheckerNumber() || '087812345678';
+            url.searchParams.set('number', num);
+            return url.toString();
+        }
+
+        function buildCheckerFetchUrl() {
+            const base = isSameOriginHost() ? `${window.location.origin}/api/checker` : PUBLIC_CHECKER_URL;
+            const url = new URL(base);
+            const num = getCleanCheckerNumber();
+            if (num) url.searchParams.set('number', num);
+            return url.toString();
+        }
+
+        function renderCheckerCodeSnippet(url) {
+            const snippets = {
+                curl: `curl -X GET "${url}" \\\n  -H "Accept: application/json" \\\n  -H "x-internal-key: YOUR_CEK_STOK_KEY"`,
+                js: `async function cekKuota(nomor) {\n  const clean = String(nomor).replace(/\\D/g, "");\n  const response = await fetch(\`${PUBLIC_CHECKER_URL}?number=\${clean}\`, {\n    method: "GET",\n    headers: {\n      "Accept": "application/json",\n      "x-internal-key": "YOUR_CEK_STOK_KEY"\n    }\n  });\n\n  if (!response.ok) {\n    throw new Error(\`HTTP error! status: \${response.status}\`);\n  }\n\n  const data = await response.json();\n  console.log(data);\n}\n\ncekKuota("${getCleanCheckerNumber() || '087812345678'}");`,
+                php: `<?php\n$curl = curl_init();\n\ncurl_setopt_array($curl, [\n    CURLOPT_URL => "${url}",\n    CURLOPT_RETURNTRANSFER => true,\n    CURLOPT_HTTPHEADER => [\n        "Accept: application/json",\n        "x-internal-key: YOUR_CEK_STOK_KEY"\n    ],\n]);\n\n$response = curl_exec($curl);\ncurl_close($curl);\n\n$data = json_decode($response, true);\nprint_r($data);`,
+                python: `import requests\n\nurl = "${url}"\nheaders = {\n    "Accept": "application/json",\n    "x-internal-key": "YOUR_CEK_STOK_KEY"\n}\n\nresponse = requests.get(url, headers=headers, timeout=15)\nresponse.raise_for_status()\n\ndata = response.json()\nprint(data)`
+            };
+            document.getElementById('ckCodeSnippetOutput').textContent = snippets[ckCurrentLang];
+        }
+
+        function updateCheckerPreviewAndSnippets() {
+            const displayUrl = buildCheckerDisplayUrl();
+            document.getElementById('ckPreviewUrl').value = displayUrl;
+            renderCheckerCodeSnippet(displayUrl);
+        }
+
+        function copyCheckerSnippet() {
+            copyText(document.getElementById('ckCodeSnippetOutput').textContent, `Kode Cek Kuota (${ckCurrentLang.toUpperCase()}) disalin`);
+        }
+
+        document.querySelectorAll('.ck-lang-tab').forEach(btn => {
+            btn.addEventListener('click', () => {
+                ckCurrentLang = btn.dataset.lang;
+                document.querySelectorAll('.ck-lang-tab').forEach(b => {
+                    b.classList.remove('bg-sky-600', 'text-white');
+                    b.classList.add('text-slate-400');
+                });
+                btn.classList.add('bg-sky-600', 'text-white');
+                btn.classList.remove('text-slate-400');
+                updateCheckerPreviewAndSnippets();
+            });
+        });
+
+        document.getElementById('ckNumber').addEventListener('input', updateCheckerPreviewAndSnippets);
+
+        const ckViewBtnJson = document.getElementById('ckViewBtnJson');
+        const ckViewBtnCard = document.getElementById('ckViewBtnCard');
+        const ckJsonWrap = document.getElementById('ckJsonWrap');
+        const ckCardWrap = document.getElementById('ckCardWrap');
+
+        function setCheckerView(mode) {
+            const isJson = mode === 'json';
+            ckJsonWrap.classList.toggle('hidden', !isJson);
+            ckCardWrap.classList.toggle('hidden', isJson);
+
+            ckViewBtnJson.classList.toggle('bg-sky-600', isJson);
+            ckViewBtnJson.classList.toggle('text-white', isJson);
+            ckViewBtnJson.classList.toggle('text-slate-400', !isJson);
+
+            ckViewBtnCard.classList.toggle('bg-sky-600', !isJson);
+            ckViewBtnCard.classList.toggle('text-white', !isJson);
+            ckViewBtnCard.classList.toggle('text-slate-400', isJson);
+        }
+
+        ckViewBtnJson.addEventListener('click', () => setCheckerView('json'));
+        ckViewBtnCard.addEventListener('click', () => setCheckerView('card'));
+
+        document.getElementById('btnCopyCheckerResponse').addEventListener('click', () => {
+            if (!lastCheckerJsonString) {
+                showToast('Belum ada respons Cek Kuota untuk disalin');
+                return;
+            }
+            copyText(lastCheckerJsonString, 'Respons Cek Kuota disalin');
+        });
+
+        function renderCheckerSummary(payload) {
+            const container = document.getElementById('ckCardOutput');
+            const info = payload?.data?.subs_info;
+            const packages = payload?.data?.package_info?.packages || [];
+
+            if (!info) {
+                const errText = payload?.error || payload?.message || 'Data kartu tidak ditemukan atau respons gagal.';
+                container.innerHTML = `<div class="p-6 text-center text-xs text-red-600 font-semibold">${escapeHtml(errText)}</div>`;
+                return;
+            }
+
+            let pkgHtml = `<div class="text-xs text-slate-400 italic text-center py-4">Tidak ada paket aktif terdeteksi.</div>`;
+            if (Array.isArray(packages) && packages.length > 0) {
+                pkgHtml = packages.map(pkt => {
+                    const quotasHtml = (pkt.quotas || []).map(q => {
+                        const pct = Math.max(0, Math.min(100, Number(q.percent ?? 100)));
+                        const barColor = pct <= 20 ? 'bg-red-500' : (pct <= 50 ? 'bg-amber-400' : 'bg-brand-500');
+                        return `
+                            <div class="bg-white border border-slate-200 rounded-xl p-2.5">
+                                <div class="flex justify-between items-center text-[11px] mb-1.5">
+                                    <span class="font-semibold text-slate-700 truncate">${escapeHtml(q.name || '-')}</span>
+                                    <span class="text-slate-400 font-mono text-[10px]">Total: ${escapeHtml(q.total || '-')}</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-xs font-extrabold text-slate-900 shrink-0">${escapeHtml(q.remaining || '-')}</span>
+                                    <div class="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
+                                        <div class="${barColor} h-1.5 rounded-full" style="width: ${pct}%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+
+                    return `
+                        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2.5">
+                            <div class="flex justify-between items-center gap-2 border-b border-slate-200 pb-2">
+                                <span class="text-xs font-bold text-slate-900 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-tag text-brand-600"></i>${escapeHtml(pkt.name || '-')}
+                                </span>
+                                <span class="text-[10px] font-mono bg-white border border-slate-200 px-2 py-0.5 rounded-md text-slate-500">Exp: ${escapeHtml(pkt.expiry || '-')}</span>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${quotasHtml}</div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            container.innerHTML = `
+                <div class="p-5 space-y-4 text-left">
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                        <div class="bg-white p-3 rounded-xl border border-slate-200">
+                            <span class="text-[10px] text-slate-400 uppercase font-semibold block">Nomor HP</span>
+                            <span class="font-mono font-bold text-slate-900 text-xs">${escapeHtml(info.msisdn || '-')}</span>
+                        </div>
+                        <div class="bg-white p-3 rounded-xl border border-slate-200">
+                            <span class="text-[10px] text-slate-400 uppercase font-semibold block">Operator</span>
+                            <span class="font-extrabold text-brand-600 text-xs">${escapeHtml(info.operator || '-')}</span>
+                        </div>
+                        <div class="bg-white p-3 rounded-xl border border-slate-200">
+                            <span class="text-[10px] text-slate-400 uppercase font-semibold block">Masa Aktif</span>
+                            <span class="font-mono font-bold text-slate-800 text-xs">${escapeHtml(info.exp_date || '-')}</span>
+                        </div>
+                        <div class="bg-red-50 p-3 rounded-xl border border-red-200">
+                            <span class="text-[10px] text-red-400 uppercase font-semibold block">Masa Tenggang</span>
+                            <span class="font-mono font-bold text-red-600 text-xs">${escapeHtml(info.grace_until || '-')}</span>
+                        </div>
+                    </div>
+                    <div class="space-y-2.5">${pkgHtml}</div>
+                </div>
+            `;
+        }
+
+        document.getElementById('btnSendChecker').addEventListener('click', async () => {
+            const btn = document.getElementById('btnSendChecker');
+            const icon = document.getElementById('btnCheckerIcon');
+            const statusBadge = document.getElementById('ckStatusBadge');
+            const latencyEl = document.getElementById('ckLatency');
+            const jsonOut = document.getElementById('ckJsonOutput');
+
+            const cleanNum = getCleanCheckerNumber();
+            if (!cleanNum) {
+                showToast('Masukkan nomor HP terlebih dahulu');
+                document.getElementById('ckNumber').focus();
+                return;
+            }
+
+            btn.disabled = true;
+            btn.classList.add('opacity-75');
+            icon.className = 'fa-solid fa-circle-notch fa-spin text-[11px]';
+            statusBadge.className = 'px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 font-mono text-[11px] font-semibold';
+            statusBadge.textContent = 'Memuat...';
+            latencyEl.classList.add('hidden');
+
+            const startTime = performance.now();
+            const fetchUrl = buildCheckerFetchUrl();
+            const internalKey = ckKeyInput.value.trim();
+
+            try {
+                const headers = { 'Accept': 'application/json' };
+                if (internalKey) headers['x-internal-key'] = internalKey;
+
+                const res = await fetch(fetchUrl, { headers });
+                const duration = Math.round(performance.now() - startTime);
+                const data = await res.json();
+
+                lastCheckerJsonString = JSON.stringify(data, null, 2);
+                jsonOut.innerHTML = syntaxHighlight(lastCheckerJsonString);
+                renderCheckerSummary(data);
+
+                statusBadge.className = res.ok
+                    ? 'px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 font-mono text-[11px] font-bold'
+                    : 'px-2 py-0.5 rounded-md bg-red-500/20 text-red-300 font-mono text-[11px] font-bold';
+                statusBadge.textContent = `${res.status} ${res.statusText || (res.ok ? 'OK' : 'ERROR')}`;
+
+                latencyEl.textContent = `${duration} ms`;
+                latencyEl.classList.remove('hidden');
+            } catch (err) {
+                const duration = Math.round(performance.now() - startTime);
+                const errorPayload = {
+                    status: false,
+                    error: 'Gagal terhubung ke endpoint Cek Kuota',
+                    detail: err.message,
+                    catatan: 'Pastikan halaman diakses dari domain ALLOWED_ORIGINS atau sertakan header x-internal-key yang valid.'
+                };
+                lastCheckerJsonString = JSON.stringify(errorPayload, null, 2);
+                jsonOut.innerHTML = syntaxHighlight(lastCheckerJsonString);
+                renderCheckerSummary(errorPayload);
+
+                statusBadge.className = 'px-2 py-0.5 rounded-md bg-red-500/20 text-red-300 font-mono text-[11px] font-bold';
+                statusBadge.textContent = 'NETWORK / CORS ERROR';
+                latencyEl.textContent = `${duration} ms`;
+                latencyEl.classList.remove('hidden');
+            } finally {
+                btn.disabled = false;
+                btn.classList.remove('opacity-75');
+                icon.className = 'fa-solid fa-magnifying-glass text-[11px]';
+            }
+        });
+
         // Init
         updatePreviewAndSnippets();
+        updateCheckerPreviewAndSnippets();
     </script>
 </body>
 </html>
