@@ -513,7 +513,10 @@
 
             try {
                 let responseData;
-                const isVercel = window.location.hostname.includes('vercel.app') || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+               const isVercel = window.location.hostname.includes('vercel.app')
+                  || window.location.hostname.includes('jpdatah2h.my.id')
+                  || window.location.hostname === 'localhost'
+                  || window.location.hostname === '127.0.0.1';
                 
                 if (isVercel) {
                     const response = await fetch(`/api/checker?number=${nomor}`);
