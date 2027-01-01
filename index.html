@@ -693,8 +693,8 @@
                     dataToParse.forEach(item => {
                         let innerData = (item.data && typeof item.data === 'object') ? item.data : item;
                         
-                        let valCode = innerData.config || innerData.id_grup || innerData.sku || innerData.kode || innerData.code || innerData.id || '-';
-                        let valCodeUpper = String(valCode).trim().toUpperCase();
+                      let valCode = innerData.config || innerData.id_grup || innerData.sku || innerData.kode || innerData.code || innerData.id || '-';
+                      let valCodeUpper = String(valCode).replace(/\s+/g, '').toUpperCase();
 
                         if (/[0-9][MA]$/i.test(valCodeUpper) || valCodeUpper === 'ARF55') {
                             return; 
@@ -706,13 +706,13 @@
                         
                         if (valStock == 0 && !valDesc && (!valName || valName.trim() === '')) return;
 
-                        if (valCodeUpper.startsWith('KDA') || valCodeUpper.startsWith('ARF') || valCodeUpper.startsWith('AM')) {
-                            valName = valCodeUpper;
-                        } else {
-                            if (!valName || valName === valStock || valName === valCode) {
-                                valName = kamusPaket[valCodeUpper] || valCode;
-                            }
+                        if (valCodeUpper.startsWith('XDA') || valCodeUpper.startsWith('KDA') || valCodeUpper.startsWith('ARF') || valCodeUpper.startsWith('AM')) {
+                        valName = valCodeUpper;
+                    } else {
+                        if (!valName || valName === valStock || valName === valCode) {
+                            valName = kamusPaket[valCodeUpper] || valCodeUpper;
                         }
+                    }
                         
                         let numStock = typeof valStock === 'string' ? (parseInt(valStock.replace(/\D/g, '')) || 0) : parseInt(valStock || 0);
                         
