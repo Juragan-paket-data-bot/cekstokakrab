@@ -35,7 +35,7 @@ function extractProductCode(item) {
   const inner = item?.data && typeof item.data === 'object' ? item.data : item;
   return String(
     inner?.config || inner?.id_grup || inner?.sku || inner?.kode || inner?.code || inner?.id || ''
-  ).trim().toUpperCase();
+  ).replace(/\s+/g, '').toUpperCase();
 }
 
 function formatQuotaAllocation(quota) {
@@ -83,7 +83,7 @@ function normalizeXdaItem(item) {
 
 function normalizeAmItem(item) {
   if (!item || typeof item !== 'object') return null;
-  const code = String(item.config || '').trim().toUpperCase();
+  const code = String(item.config || '').replace(/\s+/g, '').toUpperCase();
   if (!code || !code.startsWith('AM')) return null;
   const count = Number(item.count ?? 0);
   const open = Boolean(item.open);
@@ -122,8 +122,8 @@ async function fetchUpstreamStrictItems() {
     fetchJsonWithTimeout(AM_UPSTREAM_URL, { 'x-api-key': AM_API_KEY }),
   ]);
 
-  const otherOk = otherResult.status === 'fulfilled';
-  const xdaOk = xdaResult.status === 'fulfilled';
+ const otherOk = otherResult.status === 'fulfilled';
+  const xdaOk = xdaResult.status === 'fulfilled' && !xdaResult.value?.error;
   const amOk = amResult.status === 'fulfilled' && !amResult.value?.error;
   if (!otherOk && !xdaOk && !amOk) throw new Error('Semua upstream gagal diambil');
 
@@ -186,8 +186,8 @@ export default async function handler(req, res) {
   }
 
   try {
-    const idGrupParam = String(req.query.id_grup || '').trim().toUpperCase();
-    const kodeProdukParam = String(req.query.kode_produk || '').trim().toUpperCase();
+   const idGrupParam = String(req.query.id_grup || '').replace(/\s+/g, '').toUpperCase();
+    const kodeProdukParam = String(req.query.kode_produk || '').replace(/\s+/g, '').toUpperCase();
     const now = Date.now();
     const isCacheValid = Array.isArray(memoryCache.items) && now - memoryCache.timestamp < CACHE_TTL_MS;
 
