@@ -817,7 +817,7 @@
         pgKeyInput.addEventListener('input', () => { ckKeyInput.value = pgKeyInput.value; });
         ckKeyInput.addEventListener('input', () => { pgKeyInput.value = ckKeyInput.value; });
 
-        // --- Mobile Drawer ---
+    // --- Mobile Drawer ---
         const mobileDrawer = document.getElementById('mobileDrawer');
         const desktopNav = document.getElementById('desktopNav');
         const mobileNavLinks = document.getElementById('mobileNavLinks');
@@ -830,6 +830,30 @@
         document.getElementById('closeDrawerBtn').addEventListener('click', () => toggleDrawer(false));
         document.getElementById('mobileOverlay').addEventListener('click', () => toggleDrawer(false));
         mobileNavLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => toggleDrawer(false)));
+
+        // --- Scroll Halus Tanpa #hash di URL ---
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', (e) => {
+                const targetId = anchor.getAttribute('href');
+                e.preventDefault();
+                if (targetId === '#') {
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                } else {
+                    const targetEl = document.querySelector(targetId);
+                    if (targetEl) targetEl.scrollIntoView({ behavior: 'smooth' });
+                }
+                if (window.location.hash) {
+                    history.replaceState(null, '', window.location.pathname + window.location.search);
+                }
+            });
+        });
+
+        // Bersihkan #hash jika halaman dibuka dari link lama (misal /docs#ringkasan)
+        if (window.location.hash) {
+            const initialTarget = document.querySelector(window.location.hash);
+            if (initialTarget) initialTarget.scrollIntoView();
+            history.replaceState(null, '', window.location.pathname + window.location.search);
+        }
 
         // --- Scroll Spy ---
         const sections = document.querySelectorAll('main section[id]');
