@@ -6,10 +6,6 @@ const AM_API_KEY = process.env.AM_API_KEY || XDA_API_KEY;
 
 const ALLOWED_PREFIXES = ['XDA', 'XLA', 'ARF', 'KDA', 'AM'];
 const NON_XDA_PREFIXES = ['XLA', 'ARF', 'KDA'];
-const ALLOWED_XDA_CODES = new Set([
-  'XDA13', 'XDA18', 'XDA23', 'XDA28', 'XDA33', 'XDA38',
-  'XDA43', 'XDA48', 'XDA58', 'XDA68', 'XDA78', 'XDA88',
-]);
 const EXCLUDED_EXACT = new Set(['ARF55']);
 const EXCLUDED_SUFFIX_REGEX = /[0-9][MA]$/i;
 
@@ -67,8 +63,9 @@ function isValidNonXdaItem(item) {
 
 function normalizeXdaItem(item) {
   if (!item || typeof item !== 'object') return null;
-  const code = String(item.config || '').trim().toUpperCase();
-  if (!ALLOWED_XDA_CODES.has(code)) return null;
+  const code = String(item.config || '').replace(/\s+/g, '').toUpperCase();
+  if (!code || !code.startsWith('XDA')) return null;
+  if (EXCLUDED_EXACT.has(code) || EXCLUDED_SUFFIX_REGEX.test(code)) return null;
   const count = Number(item.count ?? 0);
   const open = Boolean(item.open);
   const quotaAllocation = item.quota_allocation ?? null;
