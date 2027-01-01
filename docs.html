@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dokumentasi API Stok Akrab &amp; Cek Kuota — Juragan Paket Data</title>
-    <meta name="description" content="Dokumentasi resmi dan playground interaktif API Stok Akrab (XDA, XLA, ARF, KDA, AM) serta API Cek Kuota — Juragan Paket Data H2H.">
+    <title>Dokumentasi API — Juragan Paket Data H2H</title>
+    <meta name="description" content="Dokumentasi resmi dan konsol uji API Stok Akrab (XDA, XLA, ARF, KDA, AM) serta Cek Kuota — Juragan Paket Data H2H.">
     <meta name="theme-color" content="#064e3b">
 
     <!-- Tailwind CSS -->
@@ -49,7 +49,6 @@
             background-color: #f8fafc;
             color: #0f172a;
         }
-        /* Custom Scrollbar */
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-track { background: transparent; }
         ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
@@ -58,7 +57,6 @@
         .code-scroll::-webkit-scrollbar-thumb { background: #334155; }
         .code-scroll::-webkit-scrollbar-thumb:hover { background: #475569; }
 
-        /* JSON Syntax Highlighting */
         .json-key { color: #7dd3fc; }
         .json-string { color: #86efac; }
         .json-number { color: #fcd34d; }
@@ -99,7 +97,7 @@
                             <span class="font-extrabold text-slate-900 text-sm sm:text-base tracking-tight leading-none">JURAGAN PAKET DATA</span>
                             <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-brand-100 text-brand-800">API v1.1</span>
                         </div>
-                        <span class="text-[10px] font-semibold text-brand-600 tracking-wider uppercase block mt-0.5">H2H Stok Akrab &amp; Checker Docs</span>
+                        <span class="text-[10px] font-semibold text-brand-600 tracking-wider uppercase block mt-0.5">Dokumentasi API H2H</span>
                     </div>
                 </a>
             </div>
@@ -107,11 +105,11 @@
             <div class="flex items-center gap-2.5">
                 <div class="hidden md:flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-50 border border-brand-200 text-brand-800 text-xs font-semibold">
                     <span class="w-2 h-2 rounded-full bg-brand-500 animate-pulse"></span>
-                    <span>API Online</span>
+                    <span>Operasional</span>
                 </div>
-                <a href="#playground" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition-all shadow-sm">
-                    <i class="fa-solid fa-play text-[10px] text-brand-400"></i>
-                    <span>Uji API</span>
+                <a href="#konsol-stok" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition-all shadow-sm">
+                    <i class="fa-solid fa-terminal text-[10px] text-brand-400"></i>
+                    <span>Konsol API</span>
                 </a>
             </div>
         </div>
@@ -122,7 +120,7 @@
         <div id="mobileOverlay" class="absolute inset-0 bg-slate-900/50 backdrop-blur-xs"></div>
         <aside class="relative w-72 max-w-[85vw] h-full bg-white shadow-2xl p-5 overflow-y-auto">
             <div class="flex items-center justify-between pb-4 mb-4 border-b border-slate-100">
-                <span class="font-bold text-sm text-slate-900">Navigasi Dokumentasi</span>
+                <span class="font-bold text-sm text-slate-900">Navigasi</span>
                 <button id="closeDrawerBtn" class="w-8 h-8 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
@@ -142,20 +140,19 @@
                         <p class="px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Stok Akrab</p>
                         <div class="space-y-1">
                             <a href="#ringkasan" class="nav-link active block px-3 py-2 rounded-l-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors">Ringkasan &amp; Base URL</a>
-                            <a href="#endpoint" class="nav-link block px-3 py-2 rounded-l-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors">Endpoint &amp; Parameter</a>
-                            <a href="#grup" class="nav-link block px-3 py-2 rounded-l-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors">Daftar 5 Grup &amp; Aturan</a>
-                            <a href="#playground" class="nav-link block px-3 py-2 rounded-l-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors">Playground Stok Akrab</a>
-                            <a href="#contoh-kode" class="nav-link block px-3 py-2 rounded-l-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors">Integrasi Stok Akrab</a>
-                            <a href="#respons" class="nav-link block px-3 py-2 rounded-l-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors">Skema Respons Stok</a>
+                            <a href="#endpoint" class="nav-link block px-3 py-2 rounded-l-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors">Spesifikasi Endpoint</a>
+                            <a href="#konsol-stok" class="nav-link block px-3 py-2 rounded-l-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors">Uji Endpoint Stok</a>
+                            <a href="#contoh-kode" class="nav-link block px-3 py-2 rounded-l-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors">Contoh Integrasi</a>
+                            <a href="#respons" class="nav-link block px-3 py-2 rounded-l-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors">Skema &amp; Status</a>
                         </div>
                     </div>
 
                     <div>
                         <p class="px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Cek Kuota</p>
                         <div class="space-y-1">
-                            <a href="#checker-endpoint" class="nav-link block px-3 py-2 rounded-l-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors">Endpoint Cek Kuota</a>
-                            <a href="#checker-playground" class="nav-link block px-3 py-2 rounded-l-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors">Playground Cek Kuota</a>
-                            <a href="#checker-kode" class="nav-link block px-3 py-2 rounded-l-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors">Integrasi &amp; Skema Kuota</a>
+                            <a href="#checker-endpoint" class="nav-link block px-3 py-2 rounded-l-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors">Spesifikasi Endpoint</a>
+                            <a href="#konsol-checker" class="nav-link block px-3 py-2 rounded-l-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors">Uji Endpoint Kuota</a>
+                            <a href="#checker-kode" class="nav-link block px-3 py-2 rounded-l-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors">Integrasi &amp; Skema</a>
                         </div>
                     </div>
                 </nav>
@@ -167,7 +164,7 @@
                         <span>Cakupan Layanan</span>
                     </div>
                     <p class="text-[11px] text-brand-100/80 leading-relaxed mb-3">
-                        5 grup stok real-time &amp; pengecekan sisa kuota kartu:
+                        Grup stok aktif &amp; layanan pengecekan kuota:
                     </p>
                     <div class="flex flex-wrap gap-1.5">
                         <span class="px-2 py-0.5 rounded-md bg-white/10 border border-white/15 font-mono text-[10px] font-semibold">XDA</span>
@@ -191,13 +188,13 @@
                     <div class="relative z-10">
                         <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-brand-200 text-xs font-semibold mb-4">
                             <i class="fa-solid fa-lock"></i>
-                            <span>REST JSON API • Privat (Internal)</span>
+                            <span>REST JSON API • Akses Terbatas</span>
                         </div>
                         <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight mb-3">
                             Dokumentasi API Stok Akrab &amp; Cek Kuota
                         </h1>
                         <p class="text-sm text-slate-300 max-w-2xl leading-relaxed mb-6">
-                            Integrasikan pengecekan ketersediaan stok paket Akrab (<strong class="text-white">XDA, XLA, ARF, KDA, AM</strong>) dan pengecekan sisa kuota nomor pelanggan secara real-time ke aplikasi, bot WhatsApp/Telegram, atau sistem PPOB H2H Anda.
+                            Referensi teknis integrasi pengecekan stok paket Akrab (<strong class="text-white">XDA, XLA, ARF, KDA, AM</strong>) dan informasi kuota pelanggan untuk sistem H2H, aplikasi, maupun otomasi bot.
                         </p>
 
                         <!-- Base URL Boxes -->
@@ -210,9 +207,9 @@
                                         <code id="baseUrlText" class="truncate">https://stokakrab-jpdatah2h.vercel.app/api/stok-akrab</code>
                                     </div>
                                 </div>
-                                <button onclick="copyText('https://stokakrab-jpdatah2h.vercel.app/api/stok-akrab', 'URL Stok Akrab berhasil disalin')" class="shrink-0 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition-colors">
+                                <button onclick="copyText('https://stokakrab-jpdatah2h.vercel.app/api/stok-akrab', 'URL Stok Akrab disalin')" class="shrink-0 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition-colors">
                                     <i class="fa-regular fa-copy"></i>
-                                    <span>Salin URL</span>
+                                    <span>Salin</span>
                                 </button>
                             </div>
 
@@ -224,9 +221,9 @@
                                         <code id="checkerBaseUrlText" class="truncate">https://stokakrab-jpdatah2h.vercel.app/api/checker</code>
                                     </div>
                                 </div>
-                                <button onclick="copyText('https://stokakrab-jpdatah2h.vercel.app/api/checker', 'URL Cek Kuota berhasil disalin')" class="shrink-0 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition-colors">
+                                <button onclick="copyText('https://stokakrab-jpdatah2h.vercel.app/api/checker', 'URL Cek Kuota disalin')" class="shrink-0 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition-colors">
                                     <i class="fa-regular fa-copy"></i>
-                                    <span>Salin URL</span>
+                                    <span>Salin</span>
                                 </button>
                             </div>
                         </div>
@@ -239,31 +236,31 @@
                         <div class="w-9 h-9 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center mb-3">
                             <i class="fa-solid fa-key"></i>
                         </div>
-                        <h3 class="text-xs font-bold text-slate-900 mb-1">Wajib Header Key</h3>
-                        <p class="text-xs text-slate-500 leading-relaxed">Akses eksternal ke kedua endpoint wajib menyertakan header <code class="font-mono text-slate-700">x-internal-key</code> yang valid.</p>
+                        <h3 class="text-xs font-bold text-slate-900 mb-1">Autentikasi Header</h3>
+                        <p class="text-xs text-slate-500 leading-relaxed">Akses eksternal wajib menyertakan header <code class="font-mono text-slate-700">x-internal-key</code>.</p>
                     </div>
                     <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
                         <div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center mb-3">
-                            <i class="fa-solid fa-brackets-curly"></i>
+                            <i class="fa-solid fa-code"></i>
                         </div>
-                        <h3 class="text-xs font-bold text-slate-900 mb-1">Format JSON Standar</h3>
-                        <p class="text-xs text-slate-500 leading-relaxed">Sertakan header <code class="font-mono text-slate-700">Accept: application/json</code> untuk konsistensi respons.</p>
+                        <h3 class="text-xs font-bold text-slate-900 mb-1">Standar JSON</h3>
+                        <p class="text-xs text-slate-500 leading-relaxed">Gunakan header <code class="font-mono text-slate-700">Accept: application/json</code> pada setiap request.</p>
                     </div>
                     <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
                         <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center mb-3">
                             <i class="fa-solid fa-bolt"></i>
                         </div>
-                        <h3 class="text-xs font-bold text-slate-900 mb-1">Data Real-Time 24 Jam</h3>
-                        <p class="text-xs text-slate-500 leading-relaxed">Stok Akrab (cache 30 detik) dan Cek Kuota (<code class="font-mono text-slate-700">no-store</code>) siap dipakai 24 jam.</p>
+                        <h3 class="text-xs font-bold text-slate-900 mb-1">Ketersediaan 24/7</h3>
+                        <p class="text-xs text-slate-500 leading-relaxed">Stok Akrab memakai cache 30 detik; Cek Kuota bersifat live (<code class="font-mono text-slate-700">no-store</code>).</p>
                     </div>
                 </div>
             </section>
 
-            <!-- SECTION 2: ENDPOINT & PARAMETER STOK AKRAB -->
+            <!-- SECTION 2: SPESIFIKASI ENDPOINT STOK AKRAB -->
             <section id="endpoint" class="scroll-mt-24 space-y-5">
                 <div>
-                    <h2 class="text-xl font-extrabold text-slate-900">Endpoint &amp; Parameter Query (Stok Akrab)</h2>
-                    <p class="text-xs sm:text-sm text-slate-500 mt-1">Gunakan parameter opsional berikut untuk menyaring daftar stok yang dikembalikan oleh server.</p>
+                    <h2 class="text-xl font-extrabold text-slate-900">Spesifikasi Endpoint — Stok Akrab</h2>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-1">Mengembalikan daftar stok bersih yang telah disaring dan diurutkan oleh server.</p>
                 </div>
 
                 <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
@@ -272,7 +269,7 @@
                             <span class="px-2.5 py-1 rounded-lg bg-brand-600 text-white font-bold text-[11px]">GET</span>
                             <span class="font-semibold text-slate-800">/api/stok-akrab</span>
                         </div>
-                        <span class="text-[11px] font-medium text-slate-500">Header: <code class="font-mono text-slate-700 bg-white px-1.5 py-0.5 rounded border border-slate-200">Accept: application/json</code></span>
+                        <span class="text-[11px] font-medium text-slate-500">Header: <code class="font-mono text-slate-700 bg-white px-1.5 py-0.5 rounded border border-slate-200">x-internal-key</code></span>
                     </div>
 
                     <div class="overflow-x-auto">
@@ -281,9 +278,9 @@
                                 <tr class="border-b border-slate-200 text-slate-500 bg-white">
                                     <th class="py-3 px-5 font-semibold">Parameter</th>
                                     <th class="py-3 px-4 font-semibold">Tipe</th>
-                                    <th class="py-3 px-4 font-semibold">Sifat</th>
-                                    <th class="py-3 px-4 font-semibold">Nilai yang Didukung</th>
-                                    <th class="py-3 px-5 font-semibold">Deskripsi</th>
+                                    <th class="py-3 px-4 font-semibold">Status</th>
+                                    <th class="py-3 px-4 font-semibold">Nilai</th>
+                                    <th class="py-3 px-5 font-semibold">Keterangan</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-slate-100 text-slate-700">
@@ -292,87 +289,25 @@
                                     <td class="py-3.5 px-4 font-mono text-slate-500">string</td>
                                     <td class="py-3.5 px-4"><span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-semibold">Opsional</span></td>
                                     <td class="py-3.5 px-4 font-mono text-[11px]">XDA, XLA, ARF, KDA, AM</td>
-                                    <td class="py-3.5 px-5">Menyaring data stok berdasarkan kode/grup tertentu.</td>
+                                    <td class="py-3.5 px-5">Filter stok berdasarkan prefix grup.</td>
                                 </tr>
                                 <tr class="hover:bg-slate-50/70">
                                     <td class="py-3.5 px-5 font-mono font-semibold text-brand-700">kode_produk</td>
                                     <td class="py-3.5 px-4 font-mono text-slate-500">string</td>
                                     <td class="py-3.5 px-4"><span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-semibold">Opsional</span></td>
-                                    <td class="py-3.5 px-4 font-mono text-[11px]">Contoh: XLA14, XDA64, AM1</td>
-                                    <td class="py-3.5 px-5">Mengambil informasi stok untuk satu kode produk spesifik.</td>
+                                    <td class="py-3.5 px-4 font-mono text-[11px]">XLA14, XDA64, AM1</td>
+                                    <td class="py-3.5 px-5">Filter stok untuk satu kode produk spesifik.</td>
                                 </tr>
                             </tbody>
                         </table>
                     </div>
                 </div>
-            </section>
 
-            <!-- SECTION 3: 5 GRUP & ATURAN FILTER -->
-            <section id="grup" class="scroll-mt-24 space-y-5">
-                <div>
-                    <h2 class="text-xl font-extrabold text-slate-900">Daftar 5 Grup &amp; Aturan Parsing</h2>
-                    <p class="text-xs sm:text-sm text-slate-500 mt-1">Spesifikasi grup produk yang aktif pada API beserta aturan pemetaan nama paket dan pengecualian kode.</p>
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
-                        <div class="flex items-center justify-between mb-2">
-                            <span class="font-mono font-extrabold text-sm px-2.5 py-1 rounded-lg bg-brand-50 text-brand-700 border border-brand-200">XDA</span>
-                            <span class="text-[11px] font-semibold text-slate-400">Grup 01</span>
-                        </div>
-                        <p class="text-xs text-slate-600 leading-relaxed">Semua produk berawalan <code class="font-mono font-semibold">XDA</code> dimuat otomatis dari upstream (termasuk varian baru seperti <code class="font-mono font-semibold">XDA64</code>), kecuali yang masuk aturan pengecualian.</p>
-                    </div>
-
-                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
-                        <div class="flex items-center justify-between mb-2">
-                            <span class="font-mono font-extrabold text-sm px-2.5 py-1 rounded-lg bg-brand-50 text-brand-700 border border-brand-200">XLA</span>
-                            <span class="text-[11px] font-semibold text-slate-400">Grup 02</span>
-                        </div>
-                        <p class="text-xs text-slate-600 leading-relaxed">Memiliki kamus alias nama paket (SuperMini, Mini, Big, Jumbo, MegaBig) untuk keterbacaan di antarmuka.</p>
-                    </div>
-
-                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
-                        <div class="flex items-center justify-between mb-2">
-                            <span class="font-mono font-extrabold text-sm px-2.5 py-1 rounded-lg bg-brand-50 text-brand-700 border border-brand-200">ARF</span>
-                            <span class="text-[11px] font-semibold text-slate-400">Grup 03</span>
-                        </div>
-                        <p class="text-xs text-slate-600 leading-relaxed">Semua produk berawalan <code class="font-mono font-semibold">ARF</code> kecuali <code class="font-mono text-red-600 font-semibold">ARF55</code>. Tampilan nama menggunakan kode produk.</p>
-                    </div>
-
-                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
-                        <div class="flex items-center justify-between mb-2">
-                            <span class="font-mono font-extrabold text-sm px-2.5 py-1 rounded-lg bg-brand-50 text-brand-700 border border-brand-200">KDA</span>
-                            <span class="text-[11px] font-semibold text-slate-400">Grup 04</span>
-                        </div>
-                        <p class="text-xs text-slate-600 leading-relaxed">Semua produk berawalan <code class="font-mono font-semibold">KDA</code>. Tampilan nama menggunakan kode produk huruf kapital.</p>
-                    </div>
-
-                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
-                        <div class="flex items-center justify-between mb-2">
-                            <span class="font-mono font-extrabold text-sm px-2.5 py-1 rounded-lg bg-brand-50 text-brand-700 border border-brand-200">AM</span>
-                            <span class="text-[11px] font-semibold text-slate-400">Grup 05</span>
-                        </div>
-                        <p class="text-xs text-slate-600 leading-relaxed">Semua produk berawalan <code class="font-mono font-semibold">AM</code> dimuat otomatis dari upstream. Tampilan nama menggunakan kode produk huruf kapital.</p>
-                    </div>
-
-                    <div class="bg-amber-50/70 p-5 rounded-2xl border border-amber-200">
-                        <div class="flex items-center gap-2 text-amber-800 font-bold text-xs mb-2">
-                            <i class="fa-solid fa-filter"></i>
-                            <span>Aturan Pengecualian</span>
-                        </div>
-                        <ul class="text-xs text-amber-900/80 space-y-1.5 list-disc pl-4 leading-relaxed">
-                            <li>Abaikan kode berakhiran pola <code class="font-mono font-semibold">[0-9][MA]</code> (regex <code class="font-mono">/[0-9][MA]$/i</code>).</li>
-                            <li>Abaikan kode <code class="font-mono font-semibold">ARF55</code>.</li>
-                            <li>Abaikan item stok <code class="font-mono">0</code> tanpa nama dan deskripsi.</li>
-                        </ul>
-                    </div>
-                </div>
-
-                <!-- Kamus Paket XLA -->
+                <!-- Referensi Alias XLA -->
                 <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
                     <h3 class="text-xs font-bold text-slate-900 uppercase tracking-wider mb-3 flex items-center gap-2">
                         <i class="fa-solid fa-book text-brand-600"></i>
-                        <span>Kamus Pemetaan Nama Grup XLA</span>
+                        <span>Referensi Nama Paket XLA</span>
                     </h3>
                     <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs">
                         <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100"><span class="font-mono font-bold text-brand-700 block">XLA14</span><span class="text-slate-600">SuperMini</span></div>
@@ -389,23 +324,21 @@
                 </div>
             </section>
 
-            <!-- SECTION 4: INTERACTIVE API PLAYGROUND (STOK AKRAB) -->
-            <section id="playground" class="scroll-mt-24 space-y-5">
-                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
-                    <div>
-                        <h2 class="text-xl font-extrabold text-slate-900">API Playground — Stok Akrab</h2>
-                        <p class="text-xs sm:text-sm text-slate-500 mt-1">Pilih grup atau masukkan kode produk, lalu klik <strong>Kirim Request</strong> untuk melihat respons langsung dari server.</p>
-                    </div>
+            <!-- SECTION 3: KONSOL UJI STOK AKRAB -->
+            <section id="konsol-stok" class="scroll-mt-24 space-y-5">
+                <div>
+                    <h2 class="text-xl font-extrabold text-slate-900">Uji Endpoint — Stok Akrab</h2>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-1">Simulasi request langsung ke endpoint <code class="font-mono text-slate-700">/api/stok-akrab</code>.</p>
                 </div>
 
                 <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
                     <!-- Controls Area -->
-                    <div class="p-5 sm:p-6 border-b border-slate-200 space-y-5 bg-slate-50/50">
+                    <div class="p-5 sm:p-6 border-b border-slate-200 space-y-4 bg-slate-50/50">
                         <!-- Group Selector Pills -->
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-2">1. Pilih Parameter <code class="font-mono text-brand-700">id_grup</code></label>
-                            <div class="flex flex-wrap gap-2" id="playgroundGroupPills">
-                                <button type="button" data-group="" class="pg-pill active px-3.5 py-1.5 rounded-xl text-xs font-bold bg-brand-600 text-white shadow-sm transition-all">Semua (5 Grup)</button>
+                            <label class="block text-xs font-bold text-slate-700 mb-2">Parameter <code class="font-mono text-brand-700">id_grup</code></label>
+                            <div class="flex flex-wrap gap-2" id="stokGroupPills">
+                                <button type="button" data-group="" class="pg-pill active px-3.5 py-1.5 rounded-xl text-xs font-bold bg-brand-600 text-white shadow-sm transition-all">Semua</button>
                                 <button type="button" data-group="XDA" class="pg-pill px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 hover:border-brand-400 transition-all">XDA</button>
                                 <button type="button" data-group="XLA" class="pg-pill px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 hover:border-brand-400 transition-all">XLA</button>
                                 <button type="button" data-group="ARF" class="pg-pill px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 hover:border-brand-400 transition-all">ARF</button>
@@ -414,26 +347,16 @@
                             </div>
                         </div>
 
-                        <!-- Input Internal Key -->
-                        <div>
-                            <label for="pgInternalKey" class="block text-xs font-bold text-slate-700 mb-1.5">2. Header <code class="font-mono text-brand-700">x-internal-key</code> (Wajib untuk akses eksternal)</label>
-                            <input id="pgInternalKey" type="password" placeholder="Masukkan nilai CEK_STOK_KEY Anda..." class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500 transition-all">
-                        </div>
-
-                        <!-- Kode Produk Input & Filter Toggle -->
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
-                                <label for="pgKodeProduk" class="block text-xs font-bold text-slate-700 mb-1.5">3. Parameter <code class="font-mono text-brand-700">kode_produk</code> (Opsional)</label>
-                                <input id="pgKodeProduk" type="text" placeholder="Contoh: XLA14, XDA64, AM1..." class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500 transition-all">
+                                <label for="pgKodeProduk" class="block text-xs font-bold text-slate-700 mb-1.5">Parameter <code class="font-mono text-brand-700">kode_produk</code> (Opsional)</label>
+                                <input id="pgKodeProduk" type="text" placeholder="Contoh: XLA14, XDA64, AM1" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500 transition-all">
                             </div>
 
-                            <label class="flex items-center gap-2.5 p-2.5 rounded-xl bg-white border border-slate-200 cursor-pointer select-none">
-                                <input id="pgStrictFilter" type="checkbox" checked class="w-4 h-4 rounded text-brand-600 focus:ring-brand-500 border-slate-300 accent-brand-600">
-                                <div>
-                                    <span class="block text-xs font-bold text-slate-800">Filter Ketat 5 Grup</span>
-                                    <span class="block text-[10px] text-slate-500">Hanya tampilkan XDA, XLA, ARF, KDA, AM &amp; buang ARF55</span>
-                                </div>
-                            </label>
+                            <div>
+                                <label for="pgInternalKey" class="block text-xs font-bold text-slate-700 mb-1.5">Header <code class="font-mono text-brand-700">x-internal-key</code></label>
+                                <input id="pgInternalKey" type="password" placeholder="Masukkan CEK_STOK_KEY" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500 transition-all">
+                            </div>
                         </div>
 
                         <!-- Request Bar -->
@@ -441,7 +364,7 @@
                             <div class="flex-1 flex items-center bg-slate-900 rounded-xl px-3.5 py-2.5 border border-slate-800 overflow-hidden">
                                 <span class="text-[11px] font-mono font-bold text-brand-400 mr-2.5 shrink-0">GET</span>
                                 <input id="pgPreviewUrl" type="text" readonly class="w-full bg-transparent text-slate-200 font-mono text-xs focus:outline-none truncate">
-                                <button type="button" onclick="copyText(document.getElementById('pgPreviewUrl').value, 'URL Request disalin')" class="ml-2 text-slate-400 hover:text-white transition-colors shrink-0" title="Salin URL">
+                                <button type="button" onclick="copyText(document.getElementById('pgPreviewUrl').value, 'URL request disalin')" class="ml-2 text-slate-400 hover:text-white transition-colors shrink-0" title="Salin URL">
                                     <i class="fa-regular fa-copy text-xs"></i>
                                 </button>
                             </div>
@@ -456,7 +379,7 @@
                     <div class="px-5 py-3 bg-slate-900 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3">
                         <div class="flex items-center gap-3 text-xs">
                             <span class="font-bold text-slate-300">Respons:</span>
-                            <span id="resStatusBadge" class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-400 font-mono text-[11px] font-semibold">Menunggu request</span>
+                            <span id="resStatusBadge" class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-400 font-mono text-[11px] font-semibold">Siap</span>
                             <span id="resLatency" class="hidden font-mono text-[11px] text-slate-400"></span>
                             <span id="resCount" class="hidden font-mono text-[11px] text-brand-400 font-semibold"></span>
                         </div>
@@ -464,7 +387,7 @@
                         <div class="flex items-center gap-1.5">
                             <div class="inline-flex rounded-lg bg-slate-800 p-0.5">
                                 <button id="viewBtnJson" type="button" class="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-brand-600 text-white transition-colors">JSON</button>
-                                <button id="viewBtnTable" type="button" class="px-2.5 py-1 rounded-md text-[11px] font-semibold text-slate-400 hover:text-white transition-colors">Tabel Stok</button>
+                                <button id="viewBtnTable" type="button" class="px-2.5 py-1 rounded-md text-[11px] font-semibold text-slate-400 hover:text-white transition-colors">Tabel</button>
                             </div>
                             <button id="btnCopyResponse" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] font-semibold transition-colors">
                                 <i class="fa-regular fa-copy mr-1"></i>Salin
@@ -474,23 +397,23 @@
 
                     <!-- Response Body: JSON -->
                     <div id="responseJsonWrap" class="bg-slate-950 p-5 max-h-[420px] overflow-auto code-scroll">
-                        <pre id="responseJsonOutput" class="font-mono text-xs leading-relaxed text-slate-400">// Klik tombol "Kirim Request" di atas untuk menguji endpoint live.</pre>
+                        <pre id="responseJsonOutput" class="font-mono text-xs leading-relaxed text-slate-400">// Klik "Kirim Request" untuk melihat respons server.</pre>
                     </div>
 
                     <!-- Response Body: Table Preview -->
                     <div id="responseTableWrap" class="hidden bg-white max-h-[420px] overflow-auto">
                         <div id="responseTableOutput" class="p-6 text-center text-xs text-slate-400">
-                            Belum ada data. Jalankan request terlebih dahulu.
+                            Belum ada data.
                         </div>
                     </div>
                 </div>
             </section>
 
-            <!-- SECTION 5: CONTOH INTEGRASI STOK AKRAB -->
+            <!-- SECTION 4: CONTOH INTEGRASI STOK AKRAB -->
             <section id="contoh-kode" class="scroll-mt-24 space-y-5">
                 <div>
-                    <h2 class="text-xl font-extrabold text-slate-900">Contoh Integrasi Kode (Stok Akrab)</h2>
-                    <p class="text-xs sm:text-sm text-slate-500 mt-1">Cuplikan kode berikut otomatis mengikuti parameter yang Anda pilih di Playground Stok Akrab.</p>
+                    <h2 class="text-xl font-extrabold text-slate-900">Contoh Integrasi — Stok Akrab</h2>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-1">Kode otomatis menyesuaikan parameter aktif di konsol uji.</p>
                 </div>
 
                 <div class="bg-slate-950 rounded-2xl border border-slate-800 overflow-hidden shadow-lg">
@@ -502,7 +425,7 @@
                             <button type="button" data-lang="python" class="lang-tab px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white">Python</button>
                         </div>
                         <button type="button" onclick="copyCurrentSnippet()" class="shrink-0 ml-3 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition-colors">
-                            <i class="fa-regular fa-copy mr-1"></i>Salin Kode
+                            <i class="fa-regular fa-copy mr-1"></i>Salin
                         </button>
                     </div>
                     <div class="p-5 overflow-x-auto code-scroll">
@@ -511,11 +434,11 @@
                 </div>
             </section>
 
-            <!-- SECTION 6: SKEMA RESPONS & ERROR STOK AKRAB -->
+            <!-- SECTION 5: SKEMA RESPONS & ERROR STOK AKRAB -->
             <section id="respons" class="scroll-mt-24 space-y-5">
                 <div>
-                    <h2 class="text-xl font-extrabold text-slate-900">Skema Respons &amp; Kode Status (Stok Akrab)</h2>
-                    <p class="text-xs sm:text-sm text-slate-500 mt-1">Struktur field JSON yang dikembalikan oleh <code class="font-mono text-slate-700">/api/stok-akrab</code> dan penanganan kode status HTTP.</p>
+                    <h2 class="text-xl font-extrabold text-slate-900">Skema &amp; Status Respons — Stok Akrab</h2>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-1">Struktur field objek item pada array <code class="font-mono text-slate-700">data</code>.</p>
                 </div>
 
                 <!-- Field Schema Table -->
@@ -525,7 +448,7 @@
                             <thead>
                                 <tr class="bg-slate-50 border-b border-slate-200 text-slate-500">
                                     <th class="py-3 px-5 font-semibold">Field</th>
-                                    <th class="py-3 px-4 font-semibold">Tipe Data</th>
+                                    <th class="py-3 px-4 font-semibold">Tipe</th>
                                     <th class="py-3 px-5 font-semibold">Keterangan</th>
                                 </tr>
                             </thead>
@@ -533,33 +456,33 @@
                                 <tr>
                                     <td class="py-3 px-5 font-mono font-semibold text-slate-900">id_grup</td>
                                     <td class="py-3 px-4 font-mono text-slate-500">string</td>
-                                    <td class="py-3 px-5">Kode produk/grup unik, misalnya <code class="font-mono">XLA14</code>, <code class="font-mono">XDA64</code>, atau <code class="font-mono">AM1</code> (fallback: <code class="font-mono">config</code>, <code class="font-mono">sku</code>, <code class="font-mono">kode</code>, <code class="font-mono">code</code>, <code class="font-mono">id</code>).</td>
+                                    <td class="py-3 px-5">Kode produk unik, misalnya <code class="font-mono">XLA14</code>, <code class="font-mono">XDA64</code>, atau <code class="font-mono">AM1</code>.</td>
                                 </tr>
                                 <tr>
                                     <td class="py-3 px-5 font-mono font-semibold text-slate-900">Nama kuota</td>
                                     <td class="py-3 px-4 font-mono text-slate-500">string</td>
-                                    <td class="py-3 px-5">Nama tampilan paket (fallback: <code class="font-mono">Nama_kuota</code>, <code class="font-mono">nama</code>, <code class="font-mono">name</code>).</td>
+                                    <td class="py-3 px-5">Label tampilan paket.</td>
                                 </tr>
                                 <tr>
                                     <td class="py-3 px-5 font-mono font-semibold text-slate-900">stok</td>
                                     <td class="py-3 px-4 font-mono text-slate-500">number | string</td>
-                                    <td class="py-3 px-5">Jumlah stok tersedia. Nilai <code class="font-mono">0</code> menandakan stok habis (fallback: <code class="font-mono">stock</code>, <code class="font-mono">qty</code>).</td>
+                                    <td class="py-3 px-5">Jumlah stok tersedia (<code class="font-mono">0</code> menandakan habis).</td>
                                 </tr>
                                 <tr>
                                     <td class="py-3 px-5 font-mono font-semibold text-slate-900">deskripsi</td>
                                     <td class="py-3 px-4 font-mono text-slate-500">string | null</td>
-                                    <td class="py-3 px-5">Rincian estimasi perolehan kuota untuk wilayah Area 1 sampai Area 4.</td>
+                                    <td class="py-3 px-5">Estimasi alokasi kuota Area 1 hingga Area 4.</td>
                                 </tr>
                             </tbody>
                         </table>
                     </div>
                 </div>
 
-                <!-- Sample 200 & 500 -->
+                <!-- Sample 200 & Error -->
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
                     <div class="bg-slate-950 rounded-2xl border border-slate-800 overflow-hidden">
                         <div class="px-4 py-2.5 bg-slate-900 border-b border-slate-800 flex items-center justify-between">
-                            <span class="text-xs font-bold text-white">Contoh Respons Sukses</span>
+                            <span class="text-xs font-bold text-white">Respons Sukses</span>
                             <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono text-[11px] font-bold">200 OK</span>
                         </div>
                         <pre class="p-4 font-mono text-[11.5px] leading-relaxed text-slate-200 overflow-x-auto code-scroll">{
@@ -588,22 +511,22 @@
 
                     <div class="bg-slate-950 rounded-2xl border border-slate-800 overflow-hidden">
                         <div class="px-4 py-2.5 bg-slate-900 border-b border-slate-800 flex items-center justify-between">
-                            <span class="text-xs font-bold text-white">Contoh Respons Gagal</span>
-                            <span class="px-2 py-0.5 rounded bg-red-500/20 text-red-300 font-mono text-[11px] font-bold">403 / 500 Error</span>
+                            <span class="text-xs font-bold text-white">Respons Gagal</span>
+                            <span class="px-2 py-0.5 rounded bg-red-500/20 text-red-300 font-mono text-[11px] font-bold">403 / 500</span>
                         </div>
-                        <pre class="p-4 font-mono text-[11.5px] leading-relaxed text-slate-200 overflow-x-auto code-scroll">// 403 Forbidden (x-internal-key kosong / salah)
+                        <pre class="p-4 font-mono text-[11.5px] leading-relaxed text-slate-200 overflow-x-auto code-scroll">// 403 Forbidden (x-internal-key tidak valid)
 {
   "status": false,
   "error": "Akses ditolak."
 }
 
-// 500 Internal Server Error
+// 500 Internal Server Error (upstream timeout/gagal)
 {
   "status": false,
   "error": "Gagal mengambil data stok"
 }</pre>
                         <div class="px-4 pb-4 text-[11px] text-slate-400 leading-relaxed">
-                            Terjadi apabila server upstream tidak merespons, timeout, atau format respons bukan JSON valid. Disarankan menerapkan <em>retry</em> dengan jeda 3–5 detik.
+                            Jika terjadi HTTP 500, terapkan mekanisme <em>retry</em> dengan jeda 3–5 detik.
                         </div>
                     </div>
                 </div>
@@ -620,11 +543,11 @@
                 </div>
             </div>
 
-            <!-- SECTION 7: ENDPOINT CEK KUOTA -->
+            <!-- SECTION 6: SPESIFIKASI ENDPOINT CEK KUOTA -->
             <section id="checker-endpoint" class="scroll-mt-24 space-y-5">
                 <div>
-                    <h2 class="text-xl font-extrabold text-slate-900">Endpoint &amp; Parameter Cek Kuota</h2>
-                    <p class="text-xs sm:text-sm text-slate-500 mt-1">Mengambil informasi kartu (operator, masa aktif, masa tenggang) dan daftar paket kuota aktif berdasarkan nomor HP pelanggan. Respons tidak di-cache (<code class="font-mono text-slate-700">Cache-Control: no-store</code>).</p>
+                    <h2 class="text-xl font-extrabold text-slate-900">Spesifikasi Endpoint — Cek Kuota</h2>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-1">Mengambil profil kartu dan rincian kuota aktif secara live (<code class="font-mono text-slate-700">Cache-Control: no-store</code>).</p>
                 </div>
 
                 <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
@@ -642,18 +565,18 @@
                                 <tr class="border-b border-slate-200 text-slate-500 bg-white">
                                     <th class="py-3 px-5 font-semibold">Parameter</th>
                                     <th class="py-3 px-4 font-semibold">Tipe</th>
-                                    <th class="py-3 px-4 font-semibold">Sifat</th>
-                                    <th class="py-3 px-4 font-semibold">Format Nilai</th>
-                                    <th class="py-3 px-5 font-semibold">Deskripsi</th>
+                                    <th class="py-3 px-4 font-semibold">Status</th>
+                                    <th class="py-3 px-4 font-semibold">Format</th>
+                                    <th class="py-3 px-5 font-semibold">Keterangan</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-slate-100 text-slate-700">
                                 <tr class="hover:bg-slate-50/70">
                                     <td class="py-3.5 px-5 font-mono font-semibold text-sky-700">number</td>
-                                    <td class="py-3.5 px-4 font-mono text-slate-500">string (digits)</td>
+                                    <td class="py-3.5 px-4 font-mono text-slate-500">string</td>
                                     <td class="py-3.5 px-4"><span class="px-2 py-0.5 rounded-full bg-red-50 text-red-600 border border-red-200 text-[10px] font-semibold">Wajib</span></td>
                                     <td class="py-3.5 px-4 font-mono text-[11px]">0878xxxx / 62878xxxx</td>
-                                    <td class="py-3.5 px-5">Nomor HP target. Karakter non-angka otomatis dibersihkan di server; mengembalikan HTTP <code class="font-mono">400</code> jika kosong.</td>
+                                    <td class="py-3.5 px-5">Nomor HP target (hanya digit; karakter non-angka disaring otomatis).</td>
                                 </tr>
                             </tbody>
                         </table>
@@ -661,11 +584,11 @@
                 </div>
             </section>
 
-            <!-- SECTION 8: PLAYGROUND CEK KUOTA -->
-            <section id="checker-playground" class="scroll-mt-24 space-y-5">
+            <!-- SECTION 7: KONSOL UJI CEK KUOTA -->
+            <section id="konsol-checker" class="scroll-mt-24 space-y-5">
                 <div>
-                    <h2 class="text-xl font-extrabold text-slate-900">API Playground — Cek Kuota</h2>
-                    <p class="text-xs sm:text-sm text-slate-500 mt-1">Masukkan nomor HP dan klik <strong>Cek Kuota</strong> untuk melihat respons JSON maupun ringkasan kartu secara langsung.</p>
+                    <h2 class="text-xl font-extrabold text-slate-900">Uji Endpoint — Cek Kuota</h2>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-1">Simulasi request langsung ke endpoint <code class="font-mono text-slate-700">/api/checker</code>.</p>
                 </div>
 
                 <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
@@ -673,13 +596,13 @@
                     <div class="p-5 sm:p-6 border-b border-slate-200 space-y-4 bg-slate-50/50">
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
-                                <label for="ckNumber" class="block text-xs font-bold text-slate-700 mb-1.5">1. Parameter <code class="font-mono text-sky-700">number</code> (Wajib)</label>
-                                <input id="ckNumber" type="text" inputmode="numeric" placeholder="Contoh: 087812345678 atau 6287812345678" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500/40 focus:border-sky-500 transition-all">
+                                <label for="ckNumber" class="block text-xs font-bold text-slate-700 mb-1.5">Parameter <code class="font-mono text-sky-700">number</code> (Wajib)</label>
+                                <input id="ckNumber" type="text" inputmode="numeric" placeholder="Contoh: 087812345678" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500/40 focus:border-sky-500 transition-all">
                             </div>
 
                             <div>
-                                <label for="ckInternalKey" class="block text-xs font-bold text-slate-700 mb-1.5">2. Header <code class="font-mono text-sky-700">x-internal-key</code> (Tersinkronisasi)</label>
-                                <input id="ckInternalKey" type="password" placeholder="Masukkan nilai CEK_STOK_KEY Anda..." class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500/40 focus:border-sky-500 transition-all">
+                                <label for="ckInternalKey" class="block text-xs font-bold text-slate-700 mb-1.5">Header <code class="font-mono text-sky-700">x-internal-key</code> (Tersinkron)</label>
+                                <input id="ckInternalKey" type="password" placeholder="Masukkan CEK_STOK_KEY" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500/40 focus:border-sky-500 transition-all">
                             </div>
                         </div>
 
@@ -694,7 +617,7 @@
                             </div>
                             <button id="btnSendChecker" type="button" class="shrink-0 inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 active:scale-[0.98] text-white text-xs font-bold shadow-md shadow-sky-600/20 transition-all">
                                 <i id="btnCheckerIcon" class="fa-solid fa-magnifying-glass text-[11px]"></i>
-                                <span>Cek Kuota</span>
+                                <span>Kirim Request</span>
                             </button>
                         </div>
                     </div>
@@ -703,14 +626,14 @@
                     <div class="px-5 py-3 bg-slate-900 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3">
                         <div class="flex items-center gap-3 text-xs">
                             <span class="font-bold text-slate-300">Respons:</span>
-                            <span id="ckStatusBadge" class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-400 font-mono text-[11px] font-semibold">Menunggu request</span>
+                            <span id="ckStatusBadge" class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-400 font-mono text-[11px] font-semibold">Siap</span>
                             <span id="ckLatency" class="hidden font-mono text-[11px] text-slate-400"></span>
                         </div>
 
                         <div class="flex items-center gap-1.5">
                             <div class="inline-flex rounded-lg bg-slate-800 p-0.5">
                                 <button id="ckViewBtnJson" type="button" class="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-sky-600 text-white transition-colors">JSON</button>
-                                <button id="ckViewBtnCard" type="button" class="px-2.5 py-1 rounded-md text-[11px] font-semibold text-slate-400 hover:text-white transition-colors">Ringkasan Kartu</button>
+                                <button id="ckViewBtnCard" type="button" class="px-2.5 py-1 rounded-md text-[11px] font-semibold text-slate-400 hover:text-white transition-colors">Ringkasan</button>
                             </div>
                             <button id="btnCopyCheckerResponse" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] font-semibold transition-colors">
                                 <i class="fa-regular fa-copy mr-1"></i>Salin
@@ -720,23 +643,23 @@
 
                     <!-- Response Body: JSON -->
                     <div id="ckJsonWrap" class="bg-slate-950 p-5 max-h-[420px] overflow-auto code-scroll">
-                        <pre id="ckJsonOutput" class="font-mono text-xs leading-relaxed text-slate-400">// Masukkan nomor HP lalu klik "Cek Kuota" untuk menguji endpoint live.</pre>
+                        <pre id="ckJsonOutput" class="font-mono text-xs leading-relaxed text-slate-400">// Masukkan nomor HP lalu klik "Kirim Request".</pre>
                     </div>
 
                     <!-- Response Body: Visual Summary -->
                     <div id="ckCardWrap" class="hidden bg-slate-50 max-h-[420px] overflow-auto">
                         <div id="ckCardOutput" class="p-6 text-center text-xs text-slate-400">
-                            Belum ada data. Jalankan request terlebih dahulu.
+                            Belum ada data.
                         </div>
                     </div>
                 </div>
             </section>
 
-            <!-- SECTION 9: CONTOH INTEGRASI & SKEMA CEK KUOTA -->
+            <!-- SECTION 8: INTEGRASI & SKEMA CEK KUOTA -->
             <section id="checker-kode" class="scroll-mt-24 space-y-5">
                 <div>
-                    <h2 class="text-xl font-extrabold text-slate-900">Contoh Integrasi &amp; Skema Respons (Cek Kuota)</h2>
-                    <p class="text-xs sm:text-sm text-slate-500 mt-1">Cuplikan kode otomatis mengikuti nomor yang Anda ketik pada Playground Cek Kuota di atas.</p>
+                    <h2 class="text-xl font-extrabold text-slate-900">Integrasi &amp; Skema — Cek Kuota</h2>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-1">Kode otomatis menyesuaikan nomor yang diisi di konsol uji.</p>
                 </div>
 
                 <!-- Code Tabs Checker -->
@@ -749,7 +672,7 @@
                             <button type="button" data-lang="python" class="ck-lang-tab px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white">Python</button>
                         </div>
                         <button type="button" onclick="copyCheckerSnippet()" class="shrink-0 ml-3 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition-colors">
-                            <i class="fa-regular fa-copy mr-1"></i>Salin Kode
+                            <i class="fa-regular fa-copy mr-1"></i>Salin
                         </button>
                     </div>
                     <div class="p-5 overflow-x-auto code-scroll">
@@ -761,7 +684,7 @@
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
                     <div class="bg-slate-950 rounded-2xl border border-slate-800 overflow-hidden">
                         <div class="px-4 py-2.5 bg-slate-900 border-b border-slate-800 flex items-center justify-between">
-                            <span class="text-xs font-bold text-white">Contoh Respons Sukses</span>
+                            <span class="text-xs font-bold text-white">Respons Sukses</span>
                             <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono text-[11px] font-bold">200 OK</span>
                         </div>
                         <pre class="p-4 font-mono text-[11.5px] leading-relaxed text-slate-200 overflow-x-auto code-scroll">{
@@ -798,22 +721,22 @@
 
                     <div class="bg-slate-950 rounded-2xl border border-slate-800 overflow-hidden">
                         <div class="px-4 py-2.5 bg-slate-900 border-b border-slate-800 flex items-center justify-between">
-                            <span class="text-xs font-bold text-white">Contoh Respons Gagal</span>
+                            <span class="text-xs font-bold text-white">Respons Gagal</span>
                             <span class="px-2 py-0.5 rounded bg-red-500/20 text-red-300 font-mono text-[11px] font-bold">400 / 403 / 500</span>
                         </div>
-                        <pre class="p-4 font-mono text-[11.5px] leading-relaxed text-slate-200 overflow-x-auto code-scroll">// 400 Bad Request (number kosong / bukan angka)
+                        <pre class="p-4 font-mono text-[11.5px] leading-relaxed text-slate-200 overflow-x-auto code-scroll">// 400 Bad Request
 {
   "status": false,
   "error": "Parameter 'number' wajib diisi angka yang valid"
 }
 
-// 403 Forbidden (origin tidak diizinkan &amp; x-internal-key salah)
+// 403 Forbidden
 {
   "status": false,
   "error": "Akses ditolak."
 }
 
-// 500 Internal Server Error (upstream timeout / gagal)
+// 500 Internal Server Error
 {
   "status": false,
   "error": "Gagal mengambil data dari server"
@@ -833,7 +756,6 @@
     <script>
         const PUBLIC_BASE_URL = 'https://stokakrab-jpdatah2h.vercel.app/api/stok-akrab';
         const PUBLIC_CHECKER_URL = 'https://stokakrab-jpdatah2h.vercel.app/api/checker';
-        const ALLOWED_GROUPS = ['XDA', 'XLA', 'ARF', 'KDA', 'AM'];
         const XLA_DICT = {
             'XLA14': 'SuperMini', 'XLA20': 'SuperMini V2', 'XLA32': 'Mini',
             'XLA39': 'Big', 'XLA48': 'Big V2', 'XLA55': 'Jumbo V2',
@@ -848,7 +770,6 @@
         let ckCurrentLang = 'curl';
         let lastCheckerJsonString = '';
 
-        // --- Helper Same Origin ---
         function isSameOriginHost() {
             return window.location.hostname === 'stokakrab-jpdatah2h.vercel.app' ||
                    window.location.hostname === 'jpdatah2h.my.id' ||
@@ -890,7 +811,7 @@
                 .replace(/"/g, '&quot;');
         }
 
-        // --- Sync x-internal-key between both playgrounds ---
+        // --- Sinkronisasi x-internal-key antar konsol ---
         const pgKeyInput = document.getElementById('pgInternalKey');
         const ckKeyInput = document.getElementById('ckInternalKey');
         pgKeyInput.addEventListener('input', () => { ckKeyInput.value = pgKeyInput.value; });
@@ -910,7 +831,7 @@
         document.getElementById('mobileOverlay').addEventListener('click', () => toggleDrawer(false));
         mobileNavLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => toggleDrawer(false)));
 
-        // --- Scroll Spy for Sidebar ---
+        // --- Scroll Spy ---
         const sections = document.querySelectorAll('main section[id]');
         const navLinks = document.querySelectorAll('#desktopNav a');
         window.addEventListener('scroll', () => {
@@ -1015,9 +936,8 @@
 
         document.getElementById('pgKodeProduk').addEventListener('input', updatePreviewAndSnippets);
 
-        function normalizeAndFilter(rawData, strictFilter) {
+        function normalizeItemsForTable(rawData) {
             const rawList = Array.isArray(rawData) ? rawData : (Array.isArray(rawData?.data) ? rawData.data : []);
-            const kodeInput = document.getElementById('pgKodeProduk').value.replace(/\s+/g, '').toUpperCase();
             const normalized = [];
 
             rawList.forEach(item => {
@@ -1029,20 +949,9 @@
                 ).replace(/\s+/g, '').toUpperCase();
                 if (!code) return;
 
-                if (strictFilter) {
-                    const inAllowed = ALLOWED_GROUPS.some(prefix => code.startsWith(prefix));
-                    const isExcluded = /[0-9][MA]$/i.test(code) || code === 'ARF55';
-                    if (!inAllowed || isExcluded) return;
-                }
-
-                if (selectedGroup && !code.startsWith(selectedGroup)) return;
-                if (kodeInput && !code.includes(kodeInput)) return;
-
                 const rawStock = inner.stok !== undefined ? inner.stok : (inner.stock !== undefined ? inner.stock : (inner.qty ?? 0));
                 let name = inner['Nama kuota'] || inner.Nama_kuota || inner.nama || inner.name || '';
                 const desc = inner.deskripsi || null;
-
-                if (strictFilter && rawStock == 0 && !desc && !String(name).trim()) return;
 
                 if (code.startsWith('XDA') || code.startsWith('AM') || code.startsWith('KDA') || code.startsWith('ARF')) {
                     name = code;
@@ -1054,14 +963,7 @@
                     ? (parseInt(rawStock.replace(/\D/g, ''), 10) || 0)
                     : parseInt(rawStock || 0, 10);
 
-                normalized.push({ code, name, stock: rawStock, numStock, desc: desc || '-', raw: item });
-            });
-
-            normalized.sort((a, b) => {
-                const numA = parseInt(a.code.replace(/\D/g, ''), 10) || 0;
-                const numB = parseInt(b.code.replace(/\D/g, ''), 10) || 0;
-                if (numA === numB) return a.code.localeCompare(b.code);
-                return numA - numB;
+                normalized.push({ code, name, stock: rawStock, numStock, desc: desc || '-' });
             });
 
             return normalized;
@@ -1070,7 +972,7 @@
         function renderStockTable(items) {
             const container = document.getElementById('responseTableOutput');
             if (!items.length) {
-                container.innerHTML = `<div class="p-8 text-center text-xs text-slate-500">Tidak ada produk yang cocok dengan filter saat ini.</div>`;
+                container.innerHTML = `<div class="p-8 text-center text-xs text-slate-500">Data kosong.</div>`;
                 return;
             }
 
@@ -1095,9 +997,9 @@
                     <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 sticky top-0">
                         <tr>
                             <th class="py-2.5 px-4 font-semibold">Kode</th>
-                            <th class="py-2.5 px-4 font-semibold">Nama Paket</th>
+                            <th class="py-2.5 px-4 font-semibold">Paket</th>
                             <th class="py-2.5 px-4 font-semibold">Stok</th>
-                            <th class="py-2.5 px-4 font-semibold">Deskripsi Area</th>
+                            <th class="py-2.5 px-4 font-semibold">Alokasi Kuota</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100">${rows}</tbody>
@@ -1129,7 +1031,7 @@
 
         document.getElementById('btnCopyResponse').addEventListener('click', () => {
             if (!lastRawJsonString) {
-                showToast('Belum ada respons untuk disalin');
+                showToast('Belum ada respons');
                 return;
             }
             copyText(lastRawJsonString, 'Respons JSON disalin');
@@ -1142,7 +1044,6 @@
             const latencyEl = document.getElementById('resLatency');
             const countEl = document.getElementById('resCount');
             const jsonOut = document.getElementById('responseJsonOutput');
-            const strictFilter = document.getElementById('pgStrictFilter').checked;
 
             btn.disabled = true;
             btn.classList.add('opacity-75');
@@ -1164,17 +1065,8 @@
                 const duration = Math.round(performance.now() - startTime);
                 const data = await res.json();
 
-                lastNormalizedItems = res.ok ? normalizeAndFilter(data, strictFilter) : [];
-                const displayPayload = (res.ok && strictFilter)
-                    ? {
-                        status: true,
-                        filtered_groups: selectedGroup ? [selectedGroup] : ALLOWED_GROUPS,
-                        total: lastNormalizedItems.length,
-                        data: lastNormalizedItems.map(i => i.raw)
-                    }
-                    : data;
-
-                lastRawJsonString = JSON.stringify(displayPayload, null, 2);
+                lastNormalizedItems = res.ok ? normalizeItemsForTable(data) : [];
+                lastRawJsonString = JSON.stringify(data, null, 2);
                 jsonOut.innerHTML = syntaxHighlight(lastRawJsonString);
                 renderStockTable(lastNormalizedItems);
 
@@ -1191,13 +1083,13 @@
             } catch (err) {
                 const duration = Math.round(performance.now() - startTime);
                 const errorPayload = {
-                    error: 'Gagal terhubung ke endpoint API',
-                    detail: err.message,
-                    catatan: 'Pastikan halaman diakses dari domain yang terdaftar di ALLOWED_ORIGINS atau sertakan header x-internal-key yang valid.'
+                    status: false,
+                    error: 'Gagal terhubung ke endpoint',
+                    detail: err.message
                 };
                 lastRawJsonString = JSON.stringify(errorPayload, null, 2);
                 jsonOut.innerHTML = syntaxHighlight(lastRawJsonString);
-                document.getElementById('responseTableOutput').innerHTML = `<div class="p-6 text-center text-xs text-red-500 font-medium">${escapeHtml(errorPayload.catatan)}</div>`;
+                document.getElementById('responseTableOutput').innerHTML = `<div class="p-6 text-center text-xs text-red-500 font-medium">${escapeHtml(errorPayload.error)}</div>`;
 
                 statusBadge.className = 'px-2 py-0.5 rounded-md bg-red-500/20 text-red-300 font-mono text-[11px] font-bold';
                 statusBadge.textContent = 'NETWORK / CORS ERROR';
@@ -1249,7 +1141,7 @@
         }
 
         function copyCheckerSnippet() {
-            copyText(document.getElementById('ckCodeSnippetOutput').textContent, `Kode Cek Kuota (${ckCurrentLang.toUpperCase()}) disalin`);
+            copyText(document.getElementById('ckCodeSnippetOutput').textContent, `Kode ${ckCurrentLang.toUpperCase()} disalin`);
         }
 
         document.querySelectorAll('.ck-lang-tab').forEach(btn => {
@@ -1291,10 +1183,10 @@
 
         document.getElementById('btnCopyCheckerResponse').addEventListener('click', () => {
             if (!lastCheckerJsonString) {
-                showToast('Belum ada respons Cek Kuota untuk disalin');
+                showToast('Belum ada respons');
                 return;
             }
-            copyText(lastCheckerJsonString, 'Respons Cek Kuota disalin');
+            copyText(lastCheckerJsonString, 'Respons JSON disalin');
         });
 
         function renderCheckerSummary(payload) {
@@ -1303,12 +1195,12 @@
             const packages = payload?.data?.package_info?.packages || [];
 
             if (!info) {
-                const errText = payload?.error || payload?.message || 'Data kartu tidak ditemukan atau respons gagal.';
+                const errText = payload?.error || payload?.message || 'Data kartu tidak ditemukan.';
                 container.innerHTML = `<div class="p-6 text-center text-xs text-red-600 font-semibold">${escapeHtml(errText)}</div>`;
                 return;
             }
 
-            let pkgHtml = `<div class="text-xs text-slate-400 italic text-center py-4">Tidak ada paket aktif terdeteksi.</div>`;
+            let pkgHtml = `<div class="text-xs text-slate-400 italic text-center py-4">Tidak ada paket aktif.</div>`;
             if (Array.isArray(packages) && packages.length > 0) {
                 pkgHtml = packages.map(pkt => {
                     const quotasHtml = (pkt.quotas || []).map(q => {
@@ -1417,9 +1309,8 @@
                 const duration = Math.round(performance.now() - startTime);
                 const errorPayload = {
                     status: false,
-                    error: 'Gagal terhubung ke endpoint Cek Kuota',
-                    detail: err.message,
-                    catatan: 'Pastikan halaman diakses dari domain ALLOWED_ORIGINS atau sertakan header x-internal-key yang valid.'
+                    error: 'Gagal terhubung ke endpoint',
+                    detail: err.message
                 };
                 lastCheckerJsonString = JSON.stringify(errorPayload, null, 2);
                 jsonOut.innerHTML = syntaxHighlight(lastCheckerJsonString);
