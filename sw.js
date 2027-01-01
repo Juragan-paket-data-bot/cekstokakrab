@@ -35,7 +35,7 @@ self.addEventListener('fetch', (event) => {
     url.origin !== self.location.origin ||
     url.pathname.startsWith('/api/') ||
     url.pathname.includes('api.php') ||
-    url.pathname.endsWith('/docs.html')
+   url.pathname === '/docs' || url.pathname.endsWith('/docs.html')
   ) {
     return;
   }
