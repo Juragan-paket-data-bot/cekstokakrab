@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dokumentasi API Stok Akrab — Juragan Paket Data</title>
-    <meta name="description" content="Dokumentasi resmi dan playground interaktif API Stok Akrab (XDA, XLA, ARF, XM, KDA) — Juragan Paket Data H2H.">
+    <meta name="description" content="Dokumentasi resmi dan playground interaktif API Stok Akrab (XDA, XLA, ARF, KDA, AM) — Juragan Paket Data H2H.">
     <meta name="theme-color" content="#064e3b">
 
     <!-- Tailwind CSS -->
@@ -162,8 +162,8 @@
                         <span class="px-2 py-0.5 rounded-md bg-white/10 border border-white/15 font-mono text-[10px] font-semibold">XDA</span>
                         <span class="px-2 py-0.5 rounded-md bg-white/10 border border-white/15 font-mono text-[10px] font-semibold">XLA</span>
                         <span class="px-2 py-0.5 rounded-md bg-white/10 border border-white/15 font-mono text-[10px] font-semibold">ARF</span>
-                        <span class="px-2 py-0.5 rounded-md bg-white/10 border border-white/15 font-mono text-[10px] font-semibold">XM</span>
                         <span class="px-2 py-0.5 rounded-md bg-white/10 border border-white/15 font-mono text-[10px] font-semibold">KDA</span>
+                        <span class="px-2 py-0.5 rounded-md bg-white/10 border border-white/15 font-mono text-[10px] font-semibold">AM</span>
                     </div>
                 </div>
             </div>
@@ -177,7 +177,7 @@
                 <div class="bg-gradient-to-br from-brand-900 via-brand-900 to-slate-900 rounded-3xl p-6 sm:p-8 text-white relative overflow-hidden shadow-xl">
                     <div class="absolute -right-12 -top-12 w-56 h-56 bg-brand-500/20 rounded-full blur-3xl pointer-events-none"></div>
                     <div class="relative z-10">
-                       <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-brand-200 text-xs font-semibold mb-4">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-brand-200 text-xs font-semibold mb-4">
                             <i class="fa-solid fa-lock"></i>
                             <span>REST JSON API • Privat (Internal)</span>
                         </div>
@@ -185,7 +185,7 @@
                             Dokumentasi API Stok Akrab
                         </h1>
                         <p class="text-sm text-slate-300 max-w-2xl leading-relaxed mb-6">
-                            Integrasikan pengecekan ketersediaan stok paket Akrab secara real-time ke aplikasi, bot WhatsApp/Telegram, atau sistem PPOB H2H Anda. Fokus pada 5 grup utama: <strong class="text-white">XDA, XLA, ARF, XM, dan KDA</strong>.
+                            Integrasikan pengecekan ketersediaan stok paket Akrab secara real-time ke aplikasi, bot WhatsApp/Telegram, atau sistem PPOB H2H Anda. Fokus pada 5 grup utama: <strong class="text-white">XDA, XLA, ARF, KDA, dan AM</strong>.
                         </p>
 
                         <!-- Base URL Box -->
@@ -263,14 +263,14 @@
                                     <td class="py-3.5 px-5 font-mono font-semibold text-brand-700">id_grup</td>
                                     <td class="py-3.5 px-4 font-mono text-slate-500">string</td>
                                     <td class="py-3.5 px-4"><span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-semibold">Opsional</span></td>
-                                    <td class="py-3.5 px-4 font-mono text-[11px]">XDA, XLA, ARF, XM, KDA</td>
+                                    <td class="py-3.5 px-4 font-mono text-[11px]">XDA, XLA, ARF, KDA, AM</td>
                                     <td class="py-3.5 px-5">Menyaring data stok berdasarkan kode/grup tertentu.</td>
                                 </tr>
                                 <tr class="hover:bg-slate-50/70">
                                     <td class="py-3.5 px-5 font-mono font-semibold text-brand-700">kode_produk</td>
                                     <td class="py-3.5 px-4 font-mono text-slate-500">string</td>
                                     <td class="py-3.5 px-4"><span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-semibold">Opsional</span></td>
-                                    <td class="py-3.5 px-4 font-mono text-[11px]">Contoh: XLA14, XDA15, ARF10</td>
+                                    <td class="py-3.5 px-4 font-mono text-[11px]">Contoh: XLA14, XDA64, AM1</td>
                                     <td class="py-3.5 px-5">Mengambil informasi stok untuk satu kode produk spesifik.</td>
                                 </tr>
                             </tbody>
@@ -287,26 +287,12 @@
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                   <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
                         <div class="flex items-center justify-between mb-2">
                             <span class="font-mono font-extrabold text-sm px-2.5 py-1 rounded-lg bg-brand-50 text-brand-700 border border-brand-200">XDA</span>
                             <span class="text-[11px] font-semibold text-slate-400">Grup 01</span>
                         </div>
-                        <p class="text-xs text-slate-600 leading-relaxed mb-3">Hanya 12 kode produk <code class="font-mono font-semibold">XDA</code> berikut yang didukung oleh API:</p>
-                        <div class="flex flex-wrap gap-1.5">
-                            <span class="px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 font-mono text-[10px] font-semibold text-slate-700">XDA13</span>
-                            <span class="px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 font-mono text-[10px] font-semibold text-slate-700">XDA18</span>
-                            <span class="px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 font-mono text-[10px] font-semibold text-slate-700">XDA23</span>
-                            <span class="px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 font-mono text-[10px] font-semibold text-slate-700">XDA28</span>
-                            <span class="px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 font-mono text-[10px] font-semibold text-slate-700">XDA33</span>
-                            <span class="px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 font-mono text-[10px] font-semibold text-slate-700">XDA38</span>
-                            <span class="px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 font-mono text-[10px] font-semibold text-slate-700">XDA43</span>
-                            <span class="px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 font-mono text-[10px] font-semibold text-slate-700">XDA48</span>
-                            <span class="px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 font-mono text-[10px] font-semibold text-slate-700">XDA58</span>
-                            <span class="px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 font-mono text-[10px] font-semibold text-slate-700">XDA68</span>
-                            <span class="px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 font-mono text-[10px] font-semibold text-slate-700">XDA78</span>
-                            <span class="px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 font-mono text-[10px] font-semibold text-slate-700">XDA88</span>
-                        </div>
+                        <p class="text-xs text-slate-600 leading-relaxed">Semua produk berawalan <code class="font-mono font-semibold">XDA</code> dimuat otomatis dari upstream (termasuk varian baru seperti <code class="font-mono font-semibold">XDA64</code>), kecuali yang masuk aturan pengecualian.</p>
                     </div>
 
                     <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
@@ -327,18 +313,18 @@
 
                     <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
                         <div class="flex items-center justify-between mb-2">
-                            <span class="font-mono font-extrabold text-sm px-2.5 py-1 rounded-lg bg-brand-50 text-brand-700 border border-brand-200">XM</span>
+                            <span class="font-mono font-extrabold text-sm px-2.5 py-1 rounded-lg bg-brand-50 text-brand-700 border border-brand-200">KDA</span>
                             <span class="text-[11px] font-semibold text-slate-400">Grup 04</span>
                         </div>
-                        <p class="text-xs text-slate-600 leading-relaxed">Semua produk berawalan <code class="font-mono font-semibold">XM</code>. Tampilan nama menggunakan kode produk huruf kapital.</p>
+                        <p class="text-xs text-slate-600 leading-relaxed">Semua produk berawalan <code class="font-mono font-semibold">KDA</code>. Tampilan nama menggunakan kode produk huruf kapital.</p>
                     </div>
 
                     <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
                         <div class="flex items-center justify-between mb-2">
-                            <span class="font-mono font-extrabold text-sm px-2.5 py-1 rounded-lg bg-brand-50 text-brand-700 border border-brand-200">KDA</span>
+                            <span class="font-mono font-extrabold text-sm px-2.5 py-1 rounded-lg bg-brand-50 text-brand-700 border border-brand-200">AM</span>
                             <span class="text-[11px] font-semibold text-slate-400">Grup 05</span>
                         </div>
-                        <p class="text-xs text-slate-600 leading-relaxed">Semua produk berawalan <code class="font-mono font-semibold">KDA</code>. Tampilan nama menggunakan kode produk huruf kapital.</p>
+                        <p class="text-xs text-slate-600 leading-relaxed">Semua produk berawalan <code class="font-mono font-semibold">AM</code> dimuat otomatis dari upstream. Tampilan nama menggunakan kode produk huruf kapital.</p>
                     </div>
 
                     <div class="bg-amber-50/70 p-5 rounded-2xl border border-amber-200">
@@ -395,12 +381,12 @@
                                 <button type="button" data-group="XDA" class="pg-pill px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 hover:border-brand-400 transition-all">XDA</button>
                                 <button type="button" data-group="XLA" class="pg-pill px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 hover:border-brand-400 transition-all">XLA</button>
                                 <button type="button" data-group="ARF" class="pg-pill px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 hover:border-brand-400 transition-all">ARF</button>
-                                <button type="button" data-group="XM" class="pg-pill px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 hover:border-brand-400 transition-all">XM</button>
                                 <button type="button" data-group="KDA" class="pg-pill px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 hover:border-brand-400 transition-all">KDA</button>
+                                <button type="button" data-group="AM" class="pg-pill px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 hover:border-brand-400 transition-all">AM</button>
                             </div>
                         </div>
 
-                       <!-- Input Internal Key -->
+                        <!-- Input Internal Key -->
                         <div>
                             <label for="pgInternalKey" class="block text-xs font-bold text-slate-700 mb-1.5">2. Header <code class="font-mono text-brand-700">x-internal-key</code> (Wajib)</label>
                             <input id="pgInternalKey" type="password" placeholder="Masukkan nilai CEK_STOK_KEY Anda..." class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500 transition-all">
@@ -410,14 +396,14 @@
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
                             <div>
                                 <label for="pgKodeProduk" class="block text-xs font-bold text-slate-700 mb-1.5">3. Parameter <code class="font-mono text-brand-700">kode_produk</code> (Opsional)</label>
-                                <input id="pgKodeProduk" type="text" placeholder="Contoh: XLA14, XDA15, ARF10..." class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500 transition-all">
+                                <input id="pgKodeProduk" type="text" placeholder="Contoh: XLA14, XDA64, AM1..." class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500 transition-all">
                             </div>
 
                             <label class="flex items-center gap-2.5 p-2.5 rounded-xl bg-white border border-slate-200 cursor-pointer select-none">
                                 <input id="pgStrictFilter" type="checkbox" checked class="w-4 h-4 rounded text-brand-600 focus:ring-brand-500 border-slate-300 accent-brand-600">
                                 <div>
                                     <span class="block text-xs font-bold text-slate-800">Filter Ketat 5 Grup</span>
-                                    <span class="block text-[10px] text-slate-500">Hanya tampilkan XDA, XLA, ARF, XM, KDA &amp; buang ARF55</span>
+                                    <span class="block text-[10px] text-slate-500">Hanya tampilkan XDA, XLA, ARF, KDA, AM &amp; buang ARF55</span>
                                 </div>
                             </label>
                         </div>
@@ -519,7 +505,7 @@
                                 <tr>
                                     <td class="py-3 px-5 font-mono font-semibold text-slate-900">id_grup</td>
                                     <td class="py-3 px-4 font-mono text-slate-500">string</td>
-                                    <td class="py-3 px-5">Kode produk/grup unik, misalnya <code class="font-mono">XLA14</code> atau <code class="font-mono">XDA15</code> (fallback: <code class="font-mono">sku</code>, <code class="font-mono">kode</code>, <code class="font-mono">code</code>, <code class="font-mono">id</code>).</td>
+                                    <td class="py-3 px-5">Kode produk/grup unik, misalnya <code class="font-mono">XLA14</code>, <code class="font-mono">XDA64</code>, atau <code class="font-mono">AM1</code> (fallback: <code class="font-mono">config</code>, <code class="font-mono">sku</code>, <code class="font-mono">kode</code>, <code class="font-mono">code</code>, <code class="font-mono">id</code>).</td>
                                 </tr>
                                 <tr>
                                     <td class="py-3 px-5 font-mono font-semibold text-slate-900">Nama kuota</td>
@@ -549,13 +535,12 @@
                             <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono text-[11px] font-bold">200 OK</span>
                         </div>
                         <pre class="p-4 font-mono text-[11.5px] leading-relaxed text-slate-200 overflow-x-auto code-scroll">{
- {
   "status": true,
   "partial": false,
-  "sources": { "xda": "ok", "other": "ok" },
-  "allowed_groups": ["XDA", "XLA", "ARF", "XM", "KDA"],
+  "sources": { "xda": "ok", "other": "ok", "am": "ok" },
+  "allowed_groups": ["XDA", "XLA", "ARF", "KDA", "AM"],
   "total": 2,
-  "updated_at": "2026-12-27T04:00:00.000Z",
+  "updated_at": "2027-01-01T01:00:00.000Z",
   "data": [
     {
       "id_grup": "XLA14",
@@ -564,10 +549,10 @@
       "deskripsi": "Area 1: 13-15GB\nArea 2: 15-17GB\nArea 3: 20-22GB\nArea 4: 30-32GB"
     },
     {
-      "id_grup": "XDA15",
-      "Nama kuota": "XDA15",
+      "id_grup": "XDA64",
+      "Nama kuota": "XDA64",
       "stok": 4,
-      "deskripsi": "Area 1: 13GB | Area 2: 15GB | Area 3: 20GB | Area 4: 30GB"
+      "deskripsi": "Area 1: 64GB, Area 2: 66GB, Area 3: 71GB, Area 4: 81GB"
     }
   ]
 }</pre>
@@ -598,7 +583,7 @@
 
             <!-- Footer -->
             <footer class="pt-8 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-                <span>&copy; 2026 <strong class="text-slate-700">Juragan Paket Data</strong> — PPOB Automations</span>
+                <span>&copy; 2027 <strong class="text-slate-700">Juragan Paket Data</strong> — PPOB Automations</span>
                 <span class="font-mono text-[11px]">stokakrab-jpdatah2h.vercel.app</span>
             </footer>
         </main>
@@ -606,7 +591,7 @@
 
     <script>
         const PUBLIC_BASE_URL = 'https://stokakrab-jpdatah2h.vercel.app/api/stok-akrab';
-        const ALLOWED_GROUPS = ['XDA', 'XLA', 'ARF', 'XM', 'KDA'];
+        const ALLOWED_GROUPS = ['XDA', 'XLA', 'ARF', 'KDA', 'AM'];
         const XLA_DICT = {
             'XLA14': 'SuperMini', 'XLA20': 'SuperMini V2', 'XLA32': 'Mini',
             'XLA39': 'Big', 'XLA48': 'Big V2', 'XLA55': 'Jumbo V2',
@@ -675,7 +660,7 @@
         // --- Build URLs ---
         function buildDisplayUrl() {
             const url = new URL(PUBLIC_BASE_URL);
-            const kode = document.getElementById('pgKodeProduk').value.trim().toUpperCase();
+            const kode = document.getElementById('pgKodeProduk').value.replace(/\s+/g, '').toUpperCase();
             if (selectedGroup) url.searchParams.set('id_grup', selectedGroup);
             if (kode) url.searchParams.set('kode_produk', kode);
             return url.toString();
@@ -683,11 +668,13 @@
 
         function buildFetchUrl() {
             const isSameOrigin = window.location.hostname === 'stokakrab-jpdatah2h.vercel.app' ||
+                                 window.location.hostname === 'jpdatah2h.my.id' ||
+                                 window.location.hostname === 'www.jpdatah2h.my.id' ||
                                  window.location.hostname === 'localhost' ||
                                  window.location.hostname === '127.0.0.1';
             const base = isSameOrigin ? `${window.location.origin}/api/stok-akrab` : PUBLIC_BASE_URL;
             const url = new URL(base);
-            const kode = document.getElementById('pgKodeProduk').value.trim().toUpperCase();
+            const kode = document.getElementById('pgKodeProduk').value.replace(/\s+/g, '').toUpperCase();
             if (selectedGroup) url.searchParams.set('id_grup', selectedGroup);
             if (kode) url.searchParams.set('kode_produk', kode);
             return url.toString();
@@ -709,7 +696,7 @@
             };
             document.getElementById('codeSnippetOutput').textContent = snippets[currentLang];
         }
-        
+
         function copyCurrentSnippet() {
             copyText(document.getElementById('codeSnippetOutput').textContent, `Kode ${currentLang.toUpperCase()} disalin`);
         }
@@ -769,14 +756,16 @@
         // --- Normalize & Filter Data ---
         function normalizeAndFilter(rawData, strictFilter) {
             const rawList = Array.isArray(rawData) ? rawData : (Array.isArray(rawData?.data) ? rawData.data : []);
-            const kodeInput = document.getElementById('pgKodeProduk').value.trim().toUpperCase();
+            const kodeInput = document.getElementById('pgKodeProduk').value.replace(/\s+/g, '').toUpperCase();
             const normalized = [];
 
             rawList.forEach(item => {
                 const inner = (item && item.data && typeof item.data === 'object') ? item.data : item;
                 if (!inner || typeof inner !== 'object') return;
 
-                const code = String(inner.id_grup || inner.sku || inner.kode || inner.code || inner.id || '').toUpperCase();
+                const code = String(
+                    inner.config || inner.id_grup || inner.sku || inner.kode || inner.code || inner.id || ''
+                ).replace(/\s+/g, '').toUpperCase();
                 if (!code) return;
 
                 if (strictFilter) {
@@ -794,7 +783,7 @@
 
                 if (strictFilter && rawStock == 0 && !desc && !String(name).trim()) return;
 
-                if (code.startsWith('XM') || code.startsWith('KDA') || code.startsWith('ARF')) {
+                if (code.startsWith('XDA') || code.startsWith('AM') || code.startsWith('KDA') || code.startsWith('ARF')) {
                     name = code;
                 } else if (!name || name === rawStock || name === code) {
                     name = XLA_DICT[code] || code;
@@ -920,19 +909,18 @@
 
             const startTime = performance.now();
             const fetchUrl = buildFetchUrl();
-
-           const internalKey = document.getElementById('pgInternalKey').value.trim();
+            const internalKey = document.getElementById('pgInternalKey').value.trim();
 
             try {
                 const headers = { 'Accept': 'application/json' };
                 if (internalKey) headers['x-internal-key'] = internalKey;
 
                 const res = await fetch(fetchUrl, { headers });
-                
+
                 const duration = Math.round(performance.now() - startTime);
                 const data = await res.json();
 
-               lastNormalizedItems = res.ok ? normalizeAndFilter(data, strictFilter) : [];
+                lastNormalizedItems = res.ok ? normalizeAndFilter(data, strictFilter) : [];
                 const displayPayload = (res.ok && strictFilter)
                     ? {
                         status: true,
